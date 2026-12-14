@@ -1,0 +1,10 @@
+node_modules/
+tokens.json
+.env
+.env.*
+dist/
+out/
+.cache/
+.DS_Store
+*.log
+site/calimoto/*.zip

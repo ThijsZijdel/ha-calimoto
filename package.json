@@ -1,0 +1,21 @@
+{
+  "name": "ha-calimoto",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Your Calimoto rides in Home Assistant, or as GPX files.",
+  "scripts": {
+    "login": "node src/login.ts",
+    "me": "node src/me.ts",
+    "download": "node src/download.ts",
+    "test": "node --test \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^5.7.2"
+  }
+}
