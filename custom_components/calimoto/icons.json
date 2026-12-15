@@ -1,0 +1,34 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "premium": { "default": "mdi:crown-outline", "state": { "on": "mdi:crown" } }
+    },
+    "button": {
+      "rebuild_history": { "default": "mdi:chart-timeline-variant" }
+    },
+    "image": {
+      "last_ride_map": { "default": "mdi:map-marker-path" },
+      "bike_picture": { "default": "mdi:motorbike" }
+    },
+    "sensor": {
+      "last_ride_name": { "default": "mdi:motorbike" },
+      "last_ride_date": { "default": "mdi:calendar" },
+      "last_ride_distance": { "default": "mdi:map-marker-distance" },
+      "last_ride_duration": { "default": "mdi:timer-outline" },
+      "last_ride_max_speed": { "default": "mdi:speedometer" },
+      "last_ride_avg_speed": { "default": "mdi:speedometer-medium" },
+      "last_ride_ascent": { "default": "mdi:arrow-top-right" },
+      "last_ride_descent": { "default": "mdi:arrow-bottom-right" },
+      "last_ride_region": { "default": "mdi:earth" },
+      "total_distance": { "default": "mdi:counter" },
+      "total_duration": { "default": "mdi:timer-sand" },
+      "ride_count": { "default": "mdi:motorbike" },
+      "route_count": { "default": "mdi:routes" },
+      "premium_expiry": { "default": "mdi:calendar-clock" },
+      "premium_type": { "default": "mdi:crown-outline" },
+      "bike_type": { "default": "mdi:motorbike" },
+      "bike_build_year": { "default": "mdi:calendar-blank" },
+      "bike_color": { "default": "mdi:palette" }
+    }
+  }
+}

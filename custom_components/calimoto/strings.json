@@ -1,0 +1,124 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sign in to Calimoto",
+        "description": "Your password is sent to Calimoto once to sign in, and isn't stored. Mosa Rides is made by Mosa, not by Calimoto.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to Calimoto again",
+        "description": "Calimoto no longer accepts the saved session. Enter the password for {email}.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Calimoto doesn't recognise this email and password.",
+      "cannot_connect": "Can't reach Calimoto. Try again in a few minutes.",
+      "unknown": "Calimoto gave an unexpected answer. The Home Assistant log has the details."
+    },
+    "abort": {
+      "already_configured": "This Calimoto account is already set up.",
+      "reauth_successful": "You're signed in to Calimoto again.",
+      "wrong_account": "That sign-in belongs to a different Calimoto account."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Choose what to sync",
+        "description": "Untick anything you don't want in Home Assistant. Its entity is removed, and comes back if you tick it again.",
+        "data": {
+          "last_ride": "Last ride",
+          "totals": "Totals",
+          "premium": "Premium",
+          "bikes": "Bikes"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "calimoto_unavailable": {
+      "message": "Can't reach Calimoto, so the history wasn't changed. Try again in a few minutes."
+    },
+    "no_statistics_yet": {
+      "message": "Home Assistant hasn't recorded these sensors yet. Try again in 10 minutes."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "premium": { "name": "Premium" }
+    },
+    "button": {
+      "rebuild_history": { "name": "Rebuild history" }
+    },
+    "image": {
+      "last_ride_map": { "name": "Last ride map" },
+      "bike_picture": { "name": "Picture" }
+    },
+    "sensor": {
+      "last_ride_name": { "name": "Last ride name" },
+      "last_ride_date": { "name": "Last ride date" },
+      "last_ride_distance": { "name": "Last ride distance" },
+      "last_ride_duration": { "name": "Last ride duration" },
+      "last_ride_max_speed": { "name": "Last ride max speed" },
+      "last_ride_avg_speed": { "name": "Last ride avg speed" },
+      "last_ride_ascent": { "name": "Last ride ascent" },
+      "last_ride_descent": { "name": "Last ride descent" },
+      "last_ride_region": { "name": "Last ride region" },
+      "total_distance": { "name": "Total distance" },
+      "total_duration": { "name": "Total duration" },
+      "ride_count": { "name": "Ride count", "unit_of_measurement": "rides" },
+      "route_count": { "name": "Route count", "unit_of_measurement": "routes" },
+      "premium_expiry": { "name": "Premium expiry" },
+      "premium_type": { "name": "Premium type" },
+      "bike_type": { "name": "Type" },
+      "bike_build_year": { "name": "Build year" },
+      "bike_color": { "name": "Colour" }
+    }
+  },
+  "selector": {
+    "last_ride": {
+      "options": {
+        "last_ride_name": "Name",
+        "last_ride_date": "Date",
+        "last_ride_distance": "Distance",
+        "last_ride_duration": "Duration",
+        "last_ride_max_speed": "Max speed",
+        "last_ride_avg_speed": "Avg speed",
+        "last_ride_ascent": "Ascent",
+        "last_ride_descent": "Descent",
+        "last_ride_region": "Region",
+        "last_ride_map": "Map"
+      }
+    },
+    "totals": {
+      "options": {
+        "total_distance": "Total distance",
+        "total_duration": "Total duration",
+        "ride_count": "Ride count",
+        "route_count": "Route count"
+      }
+    },
+    "premium": {
+      "options": {
+        "premium": "Active or not",
+        "premium_expiry": "Expiry date",
+        "premium_type": "Type"
+      }
+    },
+    "bikes": {
+      "options": {
+        "bike_type": "Type",
+        "bike_build_year": "Build year",
+        "bike_color": "Colour",
+        "bike_picture": "Picture"
+      }
+    }
+  }
+}
