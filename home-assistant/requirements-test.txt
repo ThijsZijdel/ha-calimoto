@@ -1,0 +1,3 @@
+# habluetooth is the version that this release of the test package needs; pip picks a newer one.
+pytest-homeassistant-custom-component==0.13.375
+habluetooth==7.1.2
