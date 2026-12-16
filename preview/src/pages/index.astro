@@ -1,0 +1,24 @@
+---
+import App from '../components/App';
+import '@fontsource/barlow/400.css';
+import '@fontsource/barlow/500.css';
+import '@fontsource/barlow/600.css';
+import '../styles/tokens.css';
+import '../styles/app.css';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Calimoto export preview</title>
+  </head>
+  <body>
+    <App client:only="react">
+      <p slot="fallback" class="status">Loading preview…</p>
+    </App>
+  </body>
+</html>
