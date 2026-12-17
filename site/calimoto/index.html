@@ -8,17 +8,9 @@
 <link rel="canonical" href="https://apps.mosa.sh/calimoto/">
 <link rel="icon" href="/calimoto/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/calimoto/icon.png">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Mosa">
-<meta property="og:url" content="https://apps.mosa.sh/calimoto/">
-<meta property="og:title" content="Mosa Rides: your Calimoto rides in Home Assistant">
-<meta property="og:description" content="Your last ride, lifetime totals and bikes, on your own dashboard.">
-<meta property="og:image" content="https://apps.mosa.sh/calimoto/og.png">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Mosa Rides: your Calimoto rides in Home Assistant">
-<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Mosa Rides">
+<meta property="og:description" content="Your own Calimoto rides in Home Assistant.">
+<meta property="og:image" content="https://apps.mosa.sh/calimoto/icon.png">
 <meta name="theme-color" content="#0a0a0b">
 <style>
 :root{color-scheme:dark;--bg:#0a0a0b;--panel:#131315;--raised:#17171a;--border:#232327;--accent:#d9202e;--tint:rgba(217,32,46,.22);
@@ -279,7 +271,7 @@ section{margin-top:64px;padding-top:32px}
     <img src="/calimoto/icon.svg" width="72" height="72" alt="">
     <h1>Your Calimoto rides in Home Assistant</h1>
     <p class="lede">Your last ride, lifetime totals and bikes, on your own dashboard.</p>
-    <div class="go"><a class="button" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=ThijsZijdel&amp;repository=ha-calimoto&amp;category=integration"><svg class="i" aria-hidden="true"><use href="#home-assistant"/></svg>Add to Home Assistant</a><a class="small" href="#install">How to install</a></div>
+    <div class="go"><a class="button" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=ThijsZijdel&amp;repository=ha-mosa-rides&amp;category=integration"><svg class="i" aria-hidden="true"><use href="#home-assistant"/></svg>Add to Home Assistant</a><a class="small" href="#install">How to install</a></div>
     <p class="small">Made by Mosa for riders who use Calimoto. Not a Calimoto product.</p>
   </div>
 
@@ -361,11 +353,11 @@ section{margin-top:64px;padding-top:32px}
   <section id="install">
     <div class="head"><h2>Install it</h2><p>For Home Assistant 2026.11 and newer. Tested with 2026.10 and 2026.12.</p></div>
     <ol class="steps">
-      <li class="panel rise"><span class="dot"><svg class="i" aria-hidden="true"><use href="#download"/></svg></span><h3>1. Download</h3><p>Open it in Home Assistant and press download.</p><a class="ha" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=ThijsZijdel&amp;repository=ha-calimoto&amp;category=integration"><svg class="i" aria-hidden="true"><use href="#home-assistant"/></svg>Open it</a></li>
+      <li class="panel rise"><span class="dot"><svg class="i" aria-hidden="true"><use href="#download"/></svg></span><h3>1. Download</h3><p>Open it in Home Assistant and press download.</p><a class="ha" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=ThijsZijdel&amp;repository=ha-mosa-rides&amp;category=integration"><svg class="i" aria-hidden="true"><use href="#home-assistant"/></svg>Open it</a></li>
       <li class="panel rise"><span class="dot"><svg class="i" aria-hidden="true"><use href="#restart"/></svg></span><h3>2. Restart</h3><p>In <strong>Settings</strong>, open the menu at the top right and pick <strong>Restart Home Assistant</strong>.</p></li>
       <li class="panel rise"><span class="dot"><svg class="i" aria-hidden="true"><use href="#login"/></svg></span><h3>3. Sign in</h3><p>Add <strong>Mosa Rides</strong> and use your Calimoto login.</p><a class="ha" href="https://my.home-assistant.io/redirect/config_flow_start/?domain=calimoto"><svg class="i" aria-hidden="true"><use href="#home-assistant"/></svg>Add integration</a></li>
     </ol>
-    <details class="rise"><summary>Install by hand</summary><p>Use this if you have Home Assistant 2026.10 without <a href="https://www.hacs.xyz">HACS</a>. <a href="/calimoto/calimoto-0.4.1.zip" download>Download the zip</a> and unpack it in the <a href="https://www.home-assistant.io/docs/configuration/">folder that holds your <code>configuration.yaml</code></a>. Then go on with step 2.</p></details>
+    <details class="rise"><summary>Install by hand</summary><p>Use this if you have Home Assistant 2026.10 without <a href="https://www.hacs.xyz">HACS</a>. <a href="/calimoto/calimoto-0.3.1.zip" download>Download the zip</a> and unpack it in the <a href="https://www.home-assistant.io/docs/configuration/">folder that holds your <code>configuration.yaml</code></a>. Then go on with step 2.</p></details>
     <details class="rise"><summary>Fill in your past rides</summary><p>Wait about 10 minutes after signing in, then press <strong>Rebuild history</strong> on the Calimoto device.</p></details>
   </section>
 
@@ -391,7 +383,6 @@ section{margin-top:64px;padding-top:32px}
 </main>
 <footer><div class="page small">
   <p>This uses the same service as the Calimoto app, so it can stop working whenever they change it. Please don’t ask Calimoto for help with it.</p>
-  <p><a href="https://github.com/ThijsZijdel/ha-calimoto">Source code on GitHub</a> · <a href="https://calimoto.com">Calimoto’s official site</a></p>
   <p>One of the small tools on <a href="https://mosa.sh">mosa.sh</a>.</p>
 </div></footer>
 <script>

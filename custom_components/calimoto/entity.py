@@ -31,7 +31,7 @@ class CalimotoEntity(CoordinatorEntity[CalimotoCoordinator]):
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, account.object_id)},
             name="Calimoto",
-            manufacturer="Mosa",
+            manufacturer="Mosa (unofficial)",
             model=account.display_name,
             entry_type=DeviceEntryType.SERVICE,
             configuration_url="https://calimoto.com",
