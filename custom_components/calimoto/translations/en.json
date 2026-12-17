@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Sign in to Calimoto",
-        "description": "Your password is sent to Calimoto once to sign in, and isn't stored. Mosa Rides is made by Mosa, not by Calimoto.",
+        "description": "Your password is sent to Calimoto once to sign in, and isn't stored. This integration is made by Mosa and isn't affiliated with Calimoto.",
         "data": {
           "email": "Email",
           "password": "Password"
