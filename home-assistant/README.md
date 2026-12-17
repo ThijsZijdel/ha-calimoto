@@ -7,7 +7,7 @@ Mosa Rides works with Calimoto, but is not a Calimoto product.
 
 ## Install
 
-1. [Open the repository in your Home Assistant](https://my.home-assistant.io/redirect/hacs_repository/?owner=ThijsZijdel&repository=ha-calimoto&category=integration) and download it there. This needs Home Assistant
+1. [Open the repository in your Home Assistant](https://my.home-assistant.io/redirect/hacs_repository/?owner=ThijsZijdel&repository=ha-mosa-rides&category=integration) and download it there. This needs Home Assistant
    2026.11 or newer, or [HACS](https://www.hacs.xyz) on an older version. You can also copy
    `custom_components/calimoto` into the `custom_components` folder next to your `configuration.yaml`
    (create the folder if it isn't there).

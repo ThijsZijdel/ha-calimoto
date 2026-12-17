@@ -7,7 +7,7 @@
   "documentation": "https://apps.mosa.sh/calimoto/",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/ThijsZijdel/ha-calimoto/issues",
+  "issue_tracker": "https://github.com/ThijsZijdel/ha-mosa-rides/issues",
   "requirements": [],
-  "version": "0.4.1"
+  "version": "0.4.0"
 }
