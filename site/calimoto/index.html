@@ -57,13 +57,15 @@ svg.chart{display:block;width:100%;height:auto;overflow:visible}
 .chart line{stroke:var(--border)}
 .year{padding:0;overflow:hidden}
 .year>svg{padding:24px}
-.year .ctop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px;padding:12px 24px}
+.year .ctop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:68px;padding:12px 24px}
 .year h2{font-size:18px;font-weight:620;letter-spacing:-.015em;margin:0}
 .year h2 span{color:var(--text-3);font-weight:400;font-variant-numeric:tabular-nums}
 .year .nav{display:flex;gap:8px}
 .year .nav button{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0 14px;white-space:nowrap;font:inherit;font-size:14px;color:var(--text);background:var(--raised);border:1px solid #34343a;border-radius:8px;cursor:pointer;touch-action:manipulation;transition:background-color .15s ease-out,transform .15s cubic-bezier(.22,1,.36,1)}
 .year .nav button:active:not(:disabled){transform:scale(.97)}
 .year .nav button:disabled{color:#6a6a72;cursor:default}
+.month-picker{display:none;align-items:center;gap:8px;font-size:14px;color:var(--text-2)}
+.month-picker select{min-height:44px;padding-inline:12px;font:inherit;font-size:16px;color:var(--text);background:var(--raised);border:1px solid #34343a;border-radius:8px}
 .year [hidden]{display:none!important}
 .pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;border-block:1px solid var(--border)}
 .pick label{position:relative;display:grid;gap:2px;padding:14px 24px 16px;font-size:14px;color:var(--text-3);cursor:pointer;touch-action:manipulation;transition:background-color .15s ease-out}
@@ -206,6 +208,8 @@ ul,ol{margin:0;display:grid}
 footer{margin-top:88px;border-top:1px solid var(--border);padding-block:28px 48px}
 footer .page{display:grid;gap:10px}
 @media(max-width:760px){
+.month-picker{display:flex}
+.bars[inert]>*{cursor:default}
 .get,.props,.steps,.facts{grid-template-columns:minmax(0,1fr)}
 .props>div+div{border-left:0;border-top:1px solid var(--border)}
 .steps>li{grid-template-columns:40px minmax(0,1fr);column-gap:16px}
@@ -313,7 +317,7 @@ section{margin-top:64px;padding-top:32px}
   </section>
 
   <section id="syncs">
-    <div class="head"><h2>Everything it syncs</h2><p>All on by default. Switch off what you don’t want.</p></div>
+    <div class="head"><h2>Everything it syncs</h2><p>Try the sample controls below. Change your own settings in Home Assistant.</p></div>
     <div class="panel sync rise">
       <div class="bar-top"><output id="count">21 of 21 synced</output>
         <fieldset class="seg" aria-label="Show"><label><input type="radio" name="show" value="value" checked autocomplete="off">Values</label><label><input type="radio" name="show" value="id" autocomplete="off">Entity IDs</label></fieldset></div>
@@ -354,18 +358,18 @@ section{margin-top:64px;padding-top:32px}
         </div>
       </div>
     </div>
-    <details class="rise"><summary>Where to change this later</summary><p>Go to <strong>Settings → Devices &amp; services → Mosa Rides</strong> and click the gear icon. Untick something and its entity is removed. Tick it again and it comes back.</p></details>
+    <details class="rise"><summary>Where to change this later</summary><p>Go to <strong>Settings → Devices &amp; services → Mosa Rides</strong> and click the gear icon. Untick an entity to disable it. Turning it back on keeps its entity ID and settings.</p></details>
     <details class="rise"><summary>What is still fetched when it’s off</summary><p>A ride’s date, distance and recording device, to leave out GPX uploads and duplicates. Premium details come along with your account. Home Assistant stops asking for the rest.</p></details>
   </section>
 
   <section id="install">
-    <div class="head"><h2>Install it</h2><p>For Home Assistant 2026.11 and newer. Tested with 2026.10 and 2026.12.</p></div>
+    <div class="head"><h2>Install it</h2><p>Use Marketplace on Home Assistant 2026.11 and newer, or <a href="https://www.hacs.xyz">HACS</a> on 2026.10.</p></div>
     <ol class="steps">
       <li class="panel rise"><span class="dot"><svg class="i" aria-hidden="true"><use href="#download"/></svg></span><h3>1. Download</h3><p>Open it in Home Assistant and press download.</p><a class="ha" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=ThijsZijdel&amp;repository=ha-calimoto&amp;category=integration"><svg class="i" aria-hidden="true"><use href="#home-assistant"/></svg>Open it</a></li>
       <li class="panel rise"><span class="dot"><svg class="i" aria-hidden="true"><use href="#restart"/></svg></span><h3>2. Restart</h3><p>In <strong>Settings</strong>, open the menu at the top right and pick <strong>Restart Home Assistant</strong>.</p></li>
       <li class="panel rise"><span class="dot"><svg class="i" aria-hidden="true"><use href="#login"/></svg></span><h3>3. Sign in</h3><p>Add <strong>Mosa Rides</strong> and use your Calimoto login.</p><a class="ha" href="https://my.home-assistant.io/redirect/config_flow_start/?domain=calimoto"><svg class="i" aria-hidden="true"><use href="#home-assistant"/></svg>Add integration</a></li>
     </ol>
-    <details class="rise"><summary>Install by hand</summary><p>Use this if you have Home Assistant 2026.10 without <a href="https://www.hacs.xyz">HACS</a>. <a href="/calimoto/calimoto-0.4.1.zip" download>Download the zip</a> and unpack it in the <a href="https://www.home-assistant.io/docs/configuration/">folder that holds your <code>configuration.yaml</code></a>. Then go on with step 2.</p></details>
+    <details class="rise"><summary>Install by hand</summary><p>On Home Assistant 2026.10 or newer, <a href="https://github.com/ThijsZijdel/ha-calimoto/releases/download/0.4.2/calimoto-0.4.2.zip">download the ZIP</a> and unpack it in the <a href="https://www.home-assistant.io/docs/configuration/">folder that holds your <code>configuration.yaml</code></a>. Then restart Home Assistant.</p></details>
     <details class="rise"><summary>Fill in your past rides</summary><p>Wait about 10 minutes after signing in, then press <strong>Rebuild history</strong> on the Calimoto device.</p></details>
   </section>
 
@@ -390,8 +394,8 @@ section{margin-top:64px;padding-top:32px}
   </section>
 </main>
 <footer><div class="page small">
-  <p>This uses the same service as the Calimoto app, so it can stop working whenever they change it. Please don’t ask Calimoto for help with it.</p>
-  <p><a href="https://github.com/ThijsZijdel/ha-calimoto">Source code on GitHub</a> · <a href="https://calimoto.com">Calimoto’s official site</a></p>
+  <p>This uses the same service as the Calimoto app, so upstream changes can interrupt sync.</p>
+  <p><a href="https://github.com/ThijsZijdel/ha-calimoto">Source code on GitHub</a> · <a href="https://github.com/ThijsZijdel/ha-calimoto/issues">Report an issue</a> · <a href="https://calimoto.com">Calimoto’s official site</a></p>
   <p>One of the small tools on <a href="https://mosa.sh">mosa.sh</a>.</p>
 </div></footer>
 <script>
@@ -472,10 +476,11 @@ let metric=0,month=null,pointer=false;
 figure.addEventListener('pointerdown',()=>pointer=true,true);
 figure.addEventListener('keydown',()=>pointer=false,true);
 
-figure.innerHTML=`<div class="ctop"><h2></h2><div class="nav"><button data-go="0">All months</button><button data-go="-1" aria-label="Previous month">←</button><button data-go="1" aria-label="Next month">→</button></div></div>
+figure.innerHTML=`<div class="ctop"><h2></h2><div class="nav"><button data-go="0">All months</button><button data-go="-1" aria-label="Previous month">←</button><button data-go="1" aria-label="Next month">→</button></div><label class="month-picker">Month <select><option value="">All months</option>${names.map((name,m)=>of(m).length?`<option value="${m}">${name}</option>`:'').join('')}</select></label></div>
 <fieldset class="pick" aria-label="Show">${metrics.map((k,i)=>`<label><input type="radio" name="metric" value="${i}" autocomplete="off"${i?'':' checked'}>${k.name}<b></b></label>`).join('')}</fieldset>
 <div class="plot"><div class="grid" aria-hidden="true"></div><div></div></div><div class="ticks" aria-hidden="true"></div><div class="tell"></div>`;
 const $=q=>figure.querySelector(q),plot=$('.plot'),tell=$('.tell'),ticks=$('.ticks');
+const compact=matchMedia('(max-width:760px)'),monthPicker=$('.month-picker select');
 
 // Only pointer actions move; keyboard steps are instant.
 function move(el,from,delay=0){
@@ -495,6 +500,7 @@ function header(){
   $('h2').innerHTML=month===null?`This year <span>${count(rides.length)}</span>`:`${names[month]} <span>${count(list.length)}</span>`;
   metrics.forEach((k,i)=>figure.querySelectorAll('.pick b')[i].textContent=k.show(sum(list,k.at)));
   $('.nav').hidden=month===null;
+  monthPicker.value=month??'';
   if(month!==null){$('[data-go="-1"]').disabled=!of(month-1).length;$('[data-go="1"]').disabled=!of(month+1).length}
 }
 const line=(title,sub,right)=>tell.innerHTML=`<div><b>${title}</b>${sub}</div><div class="nums">${right}</div>`;
@@ -503,6 +509,7 @@ const nums=list=>metrics.map(k=>`<span>${k.show(sum(list,k.at))}</span>`).join('
 function drawYear(){
   const max=top(false),box=document.createElement('div');
   box.className='bars';box.style.setProperty('--n',12);
+  box.inert=compact.matches;
   box.innerHTML=names.map((n,m)=>years[metric][m]?`<button aria-label="${n}, ${count(of(m).length)}, ${metrics[metric].show(years[metric][m])}" data-m="${m}"><i style="height:${years[metric][m]/max*100}%"></i></button>`:'<div></div>').join('');
   plot.lastElementChild.replaceWith(box);
   ticks.style.setProperty('--n',12);ticks.innerHTML=names.map(n=>`<span>${n[0]}</span>`).join('');
@@ -536,18 +543,23 @@ function drawMonth(keep){
 }
 let ride=0;
 // A month unfolds from its own bar into its days.
-function open(m){
+function open(m,focusChart=true){
   const from=plot.querySelector(`[data-m="${m}"]`)?.getBoundingClientRect(),step=Math.sign(m-(month??m));
   month=m;header();const box=drawMonth();
   box.querySelectorAll('i').forEach(el=>{const b=el.getBoundingClientRect();
     move(el,from?`translateX(${from.left+from.width/2-b.left-b.width/2}px) scaleY(.3)`:`translateX(${step*24}px) scaleY(.6)`)});
-  if(from)box.focus({preventScroll:true});
+  if(from&&focusChart)box.focus({preventScroll:true});
 }
-function close(){
+function close(focusChart=true){
   const m=month;month=null;header();const box=drawYear();
   box.querySelectorAll('i').forEach(el=>move(el,'scaleY(.6)'));
-  box.querySelector(`[data-m="${m}"]`).focus({preventScroll:true});
+  if(focusChart){
+    const target=compact.matches?monthPicker:box.querySelector(`[data-m="${m}"]`);
+    target.focus({preventScroll:true});
+  }
 }
+monthPicker.onchange=()=>monthPicker.value===''?close(false):open(+monthPicker.value,false);
+compact.addEventListener('change',()=>{if(month===null)plot.lastElementChild.inert=compact.matches});
 figure.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const go=+b.dataset.go;if(!go)return close();
   open(month+go);if(b.disabled)$('[data-go="0"]').focus({preventScroll:true})});
 figure.addEventListener('keydown',e=>{if(e.key==='Escape'&&month!==null)close()});

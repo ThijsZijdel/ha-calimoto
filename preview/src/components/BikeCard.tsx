@@ -5,7 +5,7 @@ import type { Bike } from '../types';
 import { CopyField, Field, FieldList } from './FieldList';
 import { RecordDialog } from './RecordDialog';
 
-export function BikeList({ bikes }: { bikes: Bike[] }) {
+export function BikeList({ bikes, showImagery }: { bikes: Bike[]; showImagery: boolean }) {
   return (
     <section aria-labelledby="bikes-heading">
       <h2 id="bikes-heading">Bikes</h2>
@@ -14,7 +14,7 @@ export function BikeList({ bikes }: { bikes: Bike[] }) {
       ) : (
         <ul className="bikes">
           {bikes.map((bike) => (
-            <BikeCard key={bike.objectId} bike={bike} />
+            <BikeCard key={bike.objectId} bike={bike} showImagery={showImagery} />
           ))}
         </ul>
       )}
@@ -22,17 +22,17 @@ export function BikeList({ bikes }: { bikes: Bike[] }) {
   );
 }
 
-function BikeCard({ bike }: { bike: Bike }) {
+function BikeCard({ bike, showImagery }: { bike: Bike; showImagery: boolean }) {
   const [pictureFailed, setPictureFailed] = useState(false);
-  const name = `${bike.brand} ${bike.model}`;
+  const name = [bike.brand, bike.model].filter(Boolean).join(' ') || bike.nickName || 'Bike';
 
   return (
     <li className="card bike">
-      {bike.picture && !pictureFailed ? (
+      {bike.picture && showImagery && !pictureFailed ? (
         <img
           className="bike-picture"
           src={bike.picture.url}
-          alt={`${name}, ${bike.nickName}`}
+          alt={name}
           width={640}
           height={400}
           referrerPolicy="no-referrer"
@@ -41,7 +41,7 @@ function BikeCard({ bike }: { bike: Bike }) {
       ) : (
         <p className="bike-picture bike-picture-empty">
           <MotorcycleIcon size={40} weight="light" />
-          {bike.picture ? 'Picture failed to load' : 'No picture uploaded'}
+          {bike.picture ? (showImagery ? 'Picture failed to load' : 'Online photo is off') : 'No picture uploaded'}
         </p>
       )}
       <header className="card-header">
@@ -55,7 +55,7 @@ function BikeCard({ bike }: { bike: Bike }) {
         <Field label="Type">{bike.type}</Field>
         <Field label="Color">{bike.color}</Field>
         <Field label="Build year">{bike.buildYear}</Field>
-        <Field label="Added">{formatDateTime(bike.timeCreated.iso)}</Field>
+        <Field label="Added">{formatDateTime(bike.timeCreated?.iso)}</Field>
         <Field label="Created">{formatDateTime(bike.createdAt)}</Field>
         <Field label="Updated">{formatDateTime(bike.updatedAt)}</Field>
         <Field label="Device">{bike.device}</Field>

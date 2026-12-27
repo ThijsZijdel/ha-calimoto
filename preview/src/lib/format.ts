@@ -5,7 +5,8 @@ export const MISSING = '—';
 const dateTime = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 
 export function formatDateTime(iso: string | undefined): string {
-  return iso ? dateTime.format(new Date(iso)) : MISSING;
+  const date = iso ? Date.parse(iso) : NaN;
+  return Number.isFinite(date) ? dateTime.format(date) : MISSING;
 }
 
 export function formatNumber(value: number | undefined, decimals = 0): string {
@@ -29,8 +30,8 @@ export function formatElapsed(ms: number | undefined): string {
   return `${Math.floor(seconds / 3600)}:${pad(Math.floor(seconds / 60) % 60)}:${pad(seconds % 60)}`;
 }
 
-export function formatBoolean(value: boolean): string {
-  return value ? 'Yes' : 'No';
+export function formatBoolean(value: boolean | undefined): string {
+  return value === undefined ? MISSING : value ? 'Yes' : 'No';
 }
 
 export function formatLatLon(point: LatLon | undefined): string {

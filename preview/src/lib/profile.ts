@@ -1,18 +1,13 @@
+import { segmentKm } from '../../../src/lib/ride.ts';
 import type { LatLon } from '../types';
 
 /** Distance travelled at each point, in km. */
 export function cumulativeKm(points: LatLon[]): number[] {
-  const rad = Math.PI / 180;
   let km = 0;
-  return points.map(([lat, lon], index) => {
-    const previous = points[index - 1];
-    if (previous) {
-      const [fromLat, fromLon] = previous;
-      const h =
-        Math.sin(((lat - fromLat) * rad) / 2) ** 2 +
-        Math.cos(fromLat * rad) * Math.cos(lat * rad) * Math.sin(((lon - fromLon) * rad) / 2) ** 2;
-      km += 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
-    }
+  let previous: LatLon | undefined;
+  return points.map((point) => {
+    if (previous) km += segmentKm(previous, point);
+    previous = point;
     return km;
   });
 }

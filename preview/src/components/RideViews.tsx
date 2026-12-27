@@ -18,7 +18,7 @@ function textColumn(key: string, header: string, value: (ride: Ride) => string |
 }
 
 /** Skipped rides, repeat saves of the same recording, and GPX uploads. */
-export const needsReview = (ride: Ride) => !ride.valid || ride.duplicateOf !== undefined || ride.imported;
+export const needsReview = (ride: Ride) => !ride.valid || ride.bundleSkipReason !== undefined || ride.duplicateOf !== undefined || ride.imported;
 
 const statusSortValue = (ride: Ride) => {
   if (!ride.valid) return `skipped ${ride.skipReason ?? ''}`;
@@ -100,6 +100,7 @@ export function RideDetail({ ride, points, onSelectRide }: RideDetailProps) {
           <button type="button" className="link" onClick={() => onSelectRide(duplicateOf)}>Show the original</button>
         </p>
       )}
+      {ride.bundleSkipReason && <p className="notice">Excluded from the Roads bundle: {ride.bundleSkipReason}.</p>}
       {ride.imported && (
         <p className="notice">
           Uploaded as a GPX file, not recorded. The date is the upload date; speed and duration are estimates.

@@ -1,6 +1,6 @@
 import { CaretDownIcon, CaretUpIcon, MagnifyingGlassIcon, XIcon } from '@phosphor-icons/react';
 import { ToggleGroup } from 'radix-ui';
-import { useId, useMemo, useState, type ReactNode } from 'react';
+import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { formatNumber } from '../lib/format';
 import { sortRows, type SortDirection, type SortValue } from '../lib/sort';
 
@@ -39,6 +39,7 @@ interface DataTableProps<Row> {
 export function DataTable<Row>(props: DataTableProps<Row>) {
   const { noun, columns, rows, rowKey, searchText, filter, selectedKey, onSelect } = props;
   const searchId = useId();
+  const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [filtering, setFiltering] = useState(false);
   const [sort, setSort] = useState<{ key: string; direction: SortDirection } | null>(null);
@@ -49,6 +50,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     return rows.filter((row) => {
       if (filtering && filter && !filter.test(row)) return false;
+      if (words.length === 0) return true;
       const text = searchText(row);
       return words.every((word) => text.includes(word));
     });
@@ -77,10 +79,10 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         <div className="search">
           <MagnifyingGlassIcon />
           <label htmlFor={searchId} className="visually-hidden">Search {noun}</label>
-          <input id={searchId} type="search" value={query} onChange={(event) => setQuery(event.target.value)}
+          <input ref={searchRef} id={searchId} type="search" value={query} onChange={(event) => setQuery(event.target.value)}
             placeholder={`Search ${noun}`} spellCheck={false} autoComplete="off" data-1p-ignore data-lpignore="true" />
           {query && (
-            <button type="button" className="icon-button" aria-label="Clear search" onClick={() => setQuery('')}><XIcon /></button>
+            <button type="button" className="icon-button" aria-label="Clear search" onClick={() => { searchRef.current?.focus(); setQuery(''); }}><XIcon /></button>
           )}
         </div>
         {filter && filterCount > 0 && (

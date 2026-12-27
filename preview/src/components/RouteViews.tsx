@@ -9,7 +9,7 @@ import { CopyField, Field, FieldList } from './FieldList';
 
 /** Straight segments between the stops, for a route whose own geometry can't be loaded. */
 export const waypointLine = (route: Route): LatLon[] => [
-  route.start,
+  ...(route.start ? [route.start] : []),
   ...route.viaPoints,
   ...(route.end ? [route.end] : []),
 ];
@@ -18,7 +18,7 @@ export const routeSearchText = (route: Route) =>
   [route.name, formatDateTime(route.date), route.date, route.type, route.regionCode, route.objectId].join(' ').toLowerCase();
 
 export const routeColumns: Column<Route>[] = [
-  { key: 'name', header: 'Name', sortValue: (route) => route.name, render: (route) => route.name },
+  { key: 'name', header: 'Name', sortValue: (route) => route.name, render: (route) => route.name ?? `Route ${route.objectId}` },
   numberColumn('distance', 'Distance km', (route) => route.distance_km, 2),
   { key: 'duration', header: 'Duration', numeric: true, sortValue: (route) => route.durationSec, render: (route) => route.duration },
   { key: 'type', header: 'Type', sortValue: (route) => route.type, render: (route) => route.type },
@@ -36,7 +36,7 @@ interface RouteDetailProps {
 export function RouteDetail({ route, points, onClose }: RouteDetailProps) {
   return (
     <>
-      <DetailHeader title={route.name} record={route} onClose={onClose}>
+      <DetailHeader title={route.name ?? `Route ${route.objectId}`} record={route} onClose={onClose}>
         <span className="muted">Planned route</span>
       </DetailHeader>
       <p className="muted">{formatDateTime(route.date)}</p>
@@ -47,8 +47,8 @@ export function RouteDetail({ route, points, onClose }: RouteDetailProps) {
       {points.status === 'loading' && <p className="status" role="status">Loading route…</p>}
       {points.status === 'error' && (
         <p className="notice" role="alert">
-          The road geometry could not be loaded, so the map joins the via points with straight lines. Run the download
-          again to fetch it.
+          Road geometry is unavailable. {waypointLine(route).length >= 2 && 'The map joins the available stops. '}
+          Run the download again to fetch it.
         </p>
       )}
       {points.status === 'ready' && (

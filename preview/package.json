@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "typecheck": "astro check",
     "build": "astro check && astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.11",
@@ -18,7 +19,8 @@
     "radix-ui": "^1.10.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sonner": "^2.0.8"
+    "sonner": "^2.0.8",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
@@ -29,5 +31,15 @@
   },
   "engines": {
     "node": ">=24"
+  },
+  "overrides": {
+    "svgo": {
+      "css-select": {
+        ".": "^7.0.0",
+        "domutils": "^4.1.2",
+        "css-what": "^8.1.0"
+      },
+      "css-what": "^8.1.0"
+    }
   }
 }

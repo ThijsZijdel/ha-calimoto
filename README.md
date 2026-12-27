@@ -36,14 +36,15 @@ New rides show up within half an hour. You can switch off anything you don't wan
 3. [Add Mosa Rides](https://my.home-assistant.io/redirect/config_flow_start/?domain=calimoto) and sign in with
    your Calimoto account.
 
-This needs Home Assistant 2026.11 or newer, or [HACS](https://www.hacs.xyz) on an older version. You can also
-copy `custom_components/calimoto` into your own `custom_components` folder by hand.
+Mosa Rides requires Home Assistant 2026.10 or newer. Use Marketplace on 2026.11 and newer, or
+[HACS](https://www.hacs.xyz) on 2026.10. You can also unzip the integration from [Releases](https://github.com/ThijsZijdel/ha-calimoto/releases/latest)
+in your Home Assistant configuration directory.
 
 The [integration guide](home-assistant/README.md) lists every entity and has example dashboard cards.
 
 ## 📥 Download your rides
 
-You don't need Home Assistant for this, only [Node](https://nodejs.org) 22 or newer.
+You don't need Home Assistant for this, only [Node](https://nodejs.org) 22.18 or newer.
 
 ```bash
 npm install
@@ -51,8 +52,11 @@ npm run login      # asks for your Calimoto email and password
 npm run download   # saves everything to ./out
 ```
 
-You get a GPX file per ride in `out/gpx`, and your rides, routes, bikes and profile as JSON in
-`out/data`. If the download stops halfway, run it again and it continues where it left off.
+You get GPX files for rides with usable GPS points in `out/gpx`, and your rides, routes, bikes and
+profile as JSON in `out/data`. Repeat saves are skipped by default. To include them, run
+`npm run download -- --keep-repeats`. The separate Roads bundle also skips tracks with missing
+dates or a large difference between reported and GPS distance. If a download fails, rerun it to
+reuse cached geometry. The preview keeps the last complete export until the next one is ready.
 
 To look through the result on a map, start the preview app. It needs Node 24:
 
@@ -62,13 +66,19 @@ npm install
 npm run dev
 ```
 
+The preview opens locally at `http://127.0.0.1:4331` and reads `out/data` automatically. If you
+used `--out`, set `CALIMOTO_EXPORT_DIR` to the export directory that contains `data`. The static
+preview build leaves out local exports.
+
 ## 🔒 Privacy
 
-- Your password goes to Calimoto once and is never stored. Only the session token is kept, in Home
-  Assistant or in `tokens.json`.
+- Each sign-in sends your password to Calimoto. The integration stores the session token in Home
+  Assistant. The CLI writes it to a local `tokens.json` with owner-only permissions.
 - Your rides go straight from Calimoto to you. Nothing is sent to Mosa.
 - Apart from signing in, it only reads. It can't change or delete anything in your account.
 - GPX files and map pictures show where you live and ride. Think before you share them.
+- The preview draws routes without fetching map tiles by default. If you enable online imagery, OpenStreetMap
+  receives tile requests based on the displayed area and bike images load from their original host.
 
 ## 🛠️ Development
 
@@ -85,8 +95,11 @@ npm test
 npm run typecheck
 ```
 
-To make a new version, raise the number in `manifest.json` and in `site/calimoto/index.html`, commit, and run
-`site/build.sh` to pack the download. Push, then publish a GitHub release with the same number as its tag.
+To release a version, update the integration manifest, CLI package and lockfile, and landing page
+download link. After committing, run `site/build.sh` to package the integration. Push and attach the
+ZIP to the GitHub release for the matching tag.
+
+Mosa Rides is available under the [MIT License](LICENSE).
 
 ---
 

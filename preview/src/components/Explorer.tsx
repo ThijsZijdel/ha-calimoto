@@ -12,11 +12,12 @@ interface ExplorerProps {
   summary: Loadable<Summary>;
   rides: Loadable<Ride[]>;
   routes: Loadable<Route[]>;
+  showImagery: boolean;
 }
 
 const reviewFilter = { label: 'Needs review', test: needsReview };
 
-export function Explorer({ view, summary, rides, routes }: ExplorerProps) {
+export function Explorer({ view, summary, rides, routes, showImagery }: ExplorerProps) {
   const [rideId, setRideId] = useState<string | null>(null);
   const [routeId, setRouteId] = useState<string | null>(null);
 
@@ -25,7 +26,7 @@ export function Explorer({ view, summary, rides, routes }: ExplorerProps) {
 
   return (
     <>
-      <Stage view={view} summary={summary} ride={ride} route={route} onSelectRide={setRideId} onSelectRoute={setRouteId} />
+      <Stage view={view} summary={summary} ride={ride} route={route} onSelectRide={setRideId} onSelectRoute={setRouteId} showImagery={showImagery} />
 
       <section className="card list" aria-label="Rides" hidden={view !== 'rides'}>
         <Resource state={rides} label="rides">

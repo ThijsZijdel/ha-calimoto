@@ -1,5 +1,5 @@
 import * as maplibregl from 'maplibre-gl';
-import type { FilterSpecification, GeoJSONSource, StyleSpecification } from 'maplibre-gl';
+import type { FilterSpecification, GeoJSONSource, RasterSourceSpecification } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Feature, FeatureCollection } from 'geojson';
@@ -15,24 +15,17 @@ export interface MapGeometry {
 }
 
 // MapLibre paint properties cannot read CSS custom properties or oklch().
-// The tiles are light in both themes, so one set of colors serves both.
 const LINE = '#d9202e';
 const CASING = '#ffffff';
 const START = '#0b7a3b';
 const END = '#111318';
 
-const style: StyleSpecification = {
-  version: 8,
-  sources: {
-    osm: {
-      type: 'raster',
-      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-      tileSize: 256,
-      maxzoom: 19,
-      attribution: '© OpenStreetMap contributors',
-    },
-  },
-  layers: [{ id: 'osm', type: 'raster', source: 'osm' }],
+const osm: RasterSourceSpecification = {
+  type: 'raster',
+  tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+  tileSize: 256,
+  maxzoom: 19,
+  attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>',
 };
 
 const toLngLat = ([lat, lon]: LatLon): [number, number] => [lon, lat];
@@ -46,11 +39,14 @@ function toFeatures(geometry: MapGeometry | null): FeatureCollection {
   });
   const { line, waypoints } = geometry;
   const first = line[0];
-  const last = line.at(-1);
+  const last = line.length > 1 ? line.at(-1) : undefined;
+  const track: Feature[] = line.length < 2 ? [] : [
+    { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: line.map(toLngLat) } },
+  ];
   return {
     type: 'FeatureCollection',
     features: [
-      { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: line.map(toLngLat) } },
+      ...track,
       ...waypoints.map((at) => point(at, 'waypoint')),
       ...(last ? [point(last, 'end')] : []),
       ...(first ? [point(first, 'start')] : []),
@@ -96,16 +92,31 @@ interface MapViewProps {
   /** The spot being inspected in the charts. */
   cursor: LatLon | null;
   label: string;
+  showImagery: boolean;
 }
 
-export function MapView({ geometry, cursor, label }: MapViewProps) {
+export function MapView({ geometry, cursor, label, showImagery }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [mapUnavailable, setMapUnavailable] = useState(false);
+  const [tileError, setTileError] = useState(false);
 
   useEffect(() => {
     if (!containerRef.current) return;
-    const map = new maplibregl.Map({ container: containerRef.current, style, center: [6, 50], zoom: 4 });
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map({
+        container: containerRef.current,
+        style: { version: 8, sources: {}, layers: [] },
+        center: [6, 50],
+        zoom: 4,
+      });
+    } catch (error) {
+      console.error('Map could not start', error);
+      setMapUnavailable(true);
+      return;
+    }
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     map.once('load', () => {
       addOverlay(map);
@@ -118,6 +129,22 @@ export function MapView({ geometry, cursor, label }: MapViewProps) {
       setLoaded(false);
     };
   }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loaded || !showImagery) return;
+    const onError = () => setTileError(true);
+    map.on('error', onError);
+    setTileError(false);
+    map.addSource('osm', osm);
+    map.addLayer({ id: 'osm', type: 'raster', source: 'osm' }, 'casing');
+    return () => {
+      if (mapRef.current !== map) return;
+      map.off('error', onError);
+      map.removeLayer('osm');
+      map.removeSource('osm');
+    };
+  }, [loaded, showImagery]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -134,5 +161,12 @@ export function MapView({ geometry, cursor, label }: MapViewProps) {
     if (loaded) mapRef.current?.getSource<GeoJSONSource>('cursor')?.setData(toCursor(cursor));
   }, [cursor, loaded]);
 
-  return <div ref={containerRef} className="map" role="region" aria-label={label} />;
+  return (
+    <div className="map-panel">
+      <div ref={containerRef} className="map" role="region" aria-label={label} />
+      {mapUnavailable && <p className="map-notice" role="status">The map could not start. Ride and route details are still available.</p>}
+      {!mapUnavailable && showImagery && tileError && <p className="map-notice" role="status">Some map tiles could not load.</p>}
+      {!mapUnavailable && !showImagery && <p className="map-notice">Online map tiles are off.</p>}
+    </div>
+  );
 }

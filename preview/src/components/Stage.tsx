@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useJson, type Loadable } from '../lib/useJson';
-import type { Ride, RidePoints, Route, RoutePoints, Summary } from '../types';
+import { ridePointsSchema, routePointsSchema, type Ride, type Route, type Summary } from '../types';
 import { MapView, type MapGeometry } from './MapView';
 import { Overview } from './Overview';
 import { Resource } from './Resource';
@@ -13,22 +13,23 @@ interface StageProps {
   summary: Loadable<Summary>;
   ride: Ride | undefined;
   route: Route | undefined;
+  showImagery: boolean;
   onSelectRide: (objectId: string | null) => void;
   onSelectRoute: (objectId: string | null) => void;
 }
 
 /** The map with the selected ride or route. Holds the chart cursor, so moving it never re-renders the tables. */
-export function Stage({ view, summary, ride, route, onSelectRide, onSelectRoute }: StageProps) {
+export function Stage({ view, summary, ride, route, showImagery, onSelectRide, onSelectRoute }: StageProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [cursor, setCursor] = useState<{ rideId: string; index: number } | null>(null);
-  const ridePoints = useJson<RidePoints>(ride ? `/data/points/${encodeURIComponent(ride.objectId)}.json` : null);
-  const routePoints = useJson<RoutePoints>(route ? `/data/routes/${encodeURIComponent(route.objectId)}.json` : null);
+  const ridePoints = useJson(ride ? `/data/points/${encodeURIComponent(ride.objectId)}.json` : null, ridePointsSchema);
+  const routePoints = useJson(route ? `/data/routes/${encodeURIComponent(route.objectId)}.json` : null, routePointsSchema);
 
   const geometry = useMemo<MapGeometry | null>(() => {
     if (view === 'rides') return ridePoints.status === 'ready' ? { line: ridePoints.data.points, waypoints: [] } : null;
     if (!route || routePoints.status === 'loading') return null;
     const line = routePoints.status === 'ready' ? routePoints.data.points : waypointLine(route);
-    return { line, waypoints: route.viaPoints };
+    return line.length ? { line, waypoints: route.viaPoints } : null;
   }, [view, route, ridePoints, routePoints]);
 
   const selectedId = view === 'rides' ? ride?.objectId : route?.objectId;
@@ -44,6 +45,7 @@ export function Stage({ view, summary, ride, route, onSelectRide, onSelectRoute 
       <div className="stage" ref={stageRef}>
         <MapView
           geometry={geometry}
+          showImagery={showImagery}
           cursor={cursorIndex === null ? null : (loadedRide?.points[cursorIndex] ?? null)}
           label={view === 'rides' ? 'Map of the selected ride' : 'Map of the selected route'}
         />

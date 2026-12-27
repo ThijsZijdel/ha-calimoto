@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Toaster } from 'sonner';
 import { formatDateTime } from '../lib/format';
 import { useJson } from '../lib/useJson';
-import type { Account, Bike, Ride, Route, Summary } from '../types';
+import { accountSchema, bikesSchema, ridesSchema, routesSchema, summarySchema } from '../types';
 import { AccountPanel } from './AccountPanel';
 import { BikeList } from './BikeCard';
 import { Explorer } from './Explorer';
@@ -23,11 +23,12 @@ const tabFromHash = () => findTab(location.hash.slice(1));
 
 export default function App() {
   const [tab, setTab] = useState<TabId>(tabFromHash);
-  const summary = useJson<Summary>('/data/summary.json');
-  const account = useJson<Account>('/data/account.json');
-  const bikes = useJson<Bike[]>('/data/bikes.json');
-  const rides = useJson<Ride[]>('/data/rides.json');
-  const routes = useJson<Route[]>('/data/routes.json');
+  const [showImagery, setShowImagery] = useState(false);
+  const summary = useJson('/data/summary.json', summarySchema);
+  const account = useJson('/data/account.json', accountSchema);
+  const bikes = useJson('/data/bikes.json', bikesSchema);
+  const rides = useJson('/data/rides.json', ridesSchema);
+  const routes = useJson('/data/routes.json', routesSchema);
 
   useEffect(() => {
     const sync = () => setTab(tabFromHash());
@@ -53,6 +54,10 @@ export default function App() {
               </Tabs.Trigger>
             ))}
           </Tabs.List>
+          <label className="imagery-toggle">
+            <input type="checkbox" checked={showImagery} onChange={(event) => setShowImagery(event.target.checked)} />
+            Load online maps and bike photos
+          </label>
           {summary.status === 'ready' && (
             <p className="muted topbar-date">{summary.data.account.display}, {formatDateTime(summary.data.exported_at)}</p>
           )}
@@ -62,7 +67,7 @@ export default function App() {
         <Tabs.Content className="panel" value={tab} tabIndex={-1} asChild>
           <main>
             <div className="explorer" hidden={tab === 'account'}>
-              <Explorer view={tab === 'routes' ? 'routes' : 'rides'} summary={summary} rides={rides} routes={routes} />
+              <Explorer view={tab === 'routes' ? 'routes' : 'rides'} summary={summary} rides={rides} routes={routes} showImagery={showImagery} />
             </div>
             {tab === 'account' && (
               <div className="account">
@@ -70,7 +75,7 @@ export default function App() {
                   {(data) => <AccountPanel account={data} />}
                 </Resource>
                 <Resource state={bikes} label="bikes">
-                  {(data) => <BikeList bikes={data} />}
+                  {(data) => <BikeList bikes={data} showImagery={showImagery} />}
                 </Resource>
               </div>
             )}
