@@ -20,6 +20,7 @@
 <meta property="og:image:alt" content="Mosa Rides: your Calimoto rides in Home Assistant">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0b">
+<script defer src="https://mosa.run/track.js" data-website-id="58cf3b42-b402-451d-8ee4-7120d02f360a" data-domains="apps.mosa.sh" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true"></script>
 <style>
 :root{color-scheme:dark;--bg:#0a0a0b;--panel:#131315;--raised:#17171a;--border:#232327;--accent:#d9202e;--tint:rgba(217,32,46,.22);
 --text:#fff;--text-2:rgba(255,255,255,.72);--text-3:rgba(255,255,255,.56);
@@ -282,14 +283,14 @@ section{margin-top:64px;padding-top:32px}
 <symbol id="eye-outline" viewBox="0 0 24 24"><path d="M12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9M12,4.5C17,4.5 21.27,7.61 23,12C21.27,16.39 17,19.5 12,19.5C7,19.5 2.73,16.39 1,12C2.73,7.61 7,4.5 12,4.5M3.18,12C4.83,15.36 8.24,17.5 12,17.5C15.76,17.5 19.17,15.36 20.82,12C19.17,8.64 15.76,6.5 12,6.5C8.24,6.5 4.83,8.64 3.18,12Z"/></symbol>
 <symbol id="lock-outline" viewBox="0 0 24 24"><path d="M12,17C10.89,17 10,16.1 10,15C10,13.89 10.89,13 12,13A2,2 0 0,1 14,15A2,2 0 0,1 12,17M18,20V10H6V20H18M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V10C4,8.89 4.89,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"/></symbol>
 </svg>
-<header><div class="page"><span class="word"><a href="https://mosa.sh">mosa</a> <span>/ rides</span></span><nav aria-label="On this page"><a href="#syncs">What it syncs</a><a href="#install">Install</a><a class="gh" href="https://github.com/ThijsZijdel/ha-calimoto"><svg class="i" aria-hidden="true"><use href="#github"/></svg>GitHub</a></nav></div></header>
+<header><div class="page"><span class="word"><a href="https://mosa.sh">mosa</a> <span>/ rides</span></span><nav aria-label="On this page"><a href="#syncs">What it syncs</a><a href="#install">Install</a><a class="gh" href="https://github.com/ThijsZijdel/ha-calimoto" data-event="github_clicked" data-event-target="repo" data-event-place="header"><svg class="i" aria-hidden="true"><use href="#github"/></svg>GitHub</a></nav></div></header>
 <main class="page">
   <div class="hero">
     <img src="/calimoto/icon.svg" width="72" height="72" alt="">
     <h1>Your Calimoto rides in Home Assistant</h1>
     <p class="lede">Your last ride, lifetime totals and bikes, on your own dashboard.</p>
-    <div class="go"><a class="button" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=ThijsZijdel&amp;repository=ha-calimoto&amp;category=integration"><svg class="i" aria-hidden="true"><use href="#home-assistant"/></svg>Add to Home Assistant</a><a class="small" href="#install">How to install</a></div>
-    <p class="small">Made by Mosa for riders who use Calimoto. Not a <a href="https://calimoto.com">Calimoto</a> product.</p>
+    <div class="go"><a class="button" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=ThijsZijdel&amp;repository=ha-calimoto&amp;category=integration" data-event="install_clicked" data-event-method="marketplace" data-event-place="hero"><svg class="i" aria-hidden="true"><use href="#home-assistant"/></svg>Add to Home Assistant</a><a class="small" href="#install">How to install</a></div>
+    <p class="small">Made by Mosa for riders who use Calimoto. Not a <a href="https://calimoto.com" data-event="calimoto_clicked" data-event-place="hero">Calimoto</a> product.</p>
   </div>
 
   <figure class="year" aria-label="A year of rides">
@@ -370,13 +371,13 @@ section{margin-top:64px;padding-top:32px}
   <section id="install">
     <div class="head"><h2>Install it</h2><p>Use Marketplace on Home Assistant 2026.11 and newer, or <a href="https://www.hacs.xyz">HACS</a> on 2026.10.</p></div>
     <ol class="steps">
-      <li class="panel rise"><span class="dot"><svg class="i" aria-hidden="true"><use href="#download"/></svg></span><h3>1. Download</h3><p>Open it in Home Assistant and press download.</p><a class="ha" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=ThijsZijdel&amp;repository=ha-calimoto&amp;category=integration"><svg class="i" aria-hidden="true"><use href="#home-assistant"/></svg>Open it</a></li>
+      <li class="panel rise"><span class="dot"><svg class="i" aria-hidden="true"><use href="#download"/></svg></span><h3>1. Download</h3><p>Open it in Home Assistant and press download.</p><a class="ha" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=ThijsZijdel&amp;repository=ha-calimoto&amp;category=integration" data-event="install_clicked" data-event-method="marketplace" data-event-place="steps"><svg class="i" aria-hidden="true"><use href="#home-assistant"/></svg>Open it</a></li>
       <li class="panel rise"><span class="dot"><svg class="i" aria-hidden="true"><use href="#restart"/></svg></span><h3>2. Restart</h3><p>In <strong>Settings</strong>, open the menu at the top right and pick <strong>Restart Home Assistant</strong>.</p></li>
-      <li class="panel rise"><span class="dot"><svg class="i" aria-hidden="true"><use href="#login"/></svg></span><h3>3. Sign in</h3><p>Add <strong>Mosa Rides</strong> and use your Calimoto login.</p><a class="ha" href="https://my.home-assistant.io/redirect/config_flow_start/?domain=calimoto"><svg class="i" aria-hidden="true"><use href="#home-assistant"/></svg>Add integration</a></li>
+      <li class="panel rise"><span class="dot"><svg class="i" aria-hidden="true"><use href="#login"/></svg></span><h3>3. Sign in</h3><p>Add <strong>Mosa Rides</strong> and use your Calimoto login.</p><a class="ha" href="https://my.home-assistant.io/redirect/config_flow_start/?domain=calimoto" data-event="setup_clicked" data-event-place="steps"><svg class="i" aria-hidden="true"><use href="#home-assistant"/></svg>Add integration</a></li>
     </ol>
-    <details class="rise"><summary>Install by hand</summary><p>On Home Assistant 2026.10 or newer, <a href="https://github.com/ThijsZijdel/ha-calimoto/releases/download/0.4.2/calimoto-0.4.2.zip">download the ZIP</a> and unpack it in the <a href="https://www.home-assistant.io/docs/configuration/">folder that holds your <code>configuration.yaml</code></a>. Then restart Home Assistant.</p></details>
-    <details class="rise"><summary>Fill in your past rides</summary><p>Wait about 10 minutes after signing in, then press <strong>Rebuild history</strong> on the Calimoto device.</p></details>
-    <details class="rise"><summary>Something not working?</summary><p><a href="https://github.com/ThijsZijdel/ha-calimoto/issues">Open an issue on GitHub</a>. Leave out your login and map pictures. The diagnostics file is fine to add: it has no rides or locations in it.</p></details>
+    <details class="rise" data-event="section_opened" data-event-topic="install_by_hand"><summary>Install by hand</summary><p>On Home Assistant 2026.10 or newer, <a href="https://github.com/ThijsZijdel/ha-calimoto/releases/download/0.4.2/calimoto-0.4.2.zip" data-event="install_clicked" data-event-method="zip" data-event-place="steps">download the ZIP</a> and unpack it in the <a href="https://www.home-assistant.io/docs/configuration/">folder that holds your <code>configuration.yaml</code></a>. Then restart Home Assistant.</p></details>
+    <details class="rise" data-event="section_opened" data-event-topic="past_rides"><summary>Fill in your past rides</summary><p>Wait about 10 minutes after signing in, then press <strong>Rebuild history</strong> on the Calimoto device.</p></details>
+    <details class="rise" data-event="section_opened" data-event-topic="not_working"><summary>Something not working?</summary><p><a href="https://github.com/ThijsZijdel/ha-calimoto/issues" data-event="github_clicked" data-event-target="issues" data-event-place="help">Open an issue on GitHub</a>. Leave out your login and map pictures. The diagnostics file is fine to add: it has no rides or locations in it.</p></details>
   </section>
 
   <section>
@@ -396,16 +397,17 @@ section{margin-top:64px;padding-top:32px}
       <li><span class="dot"><svg class="i" aria-hidden="true"><use href="#lock-outline"/></svg></span>Your password isn’t stored</li>
       <li><span class="dot"><svg class="i" aria-hidden="true"><use href="#map-marker-path"/></svg></span><span>The map shows where you rode. <a href="#syncs">Leave it out</a></span></li>
     </ul>
-    <details class="rise"><summary>Does Mosa see my rides?</summary><p>No. Your Home Assistant talks to Calimoto directly. There is no Mosa server in between.</p></details>
-    <details class="rise"><summary>What is stored, and where?</summary><p>Your email address, the sign-in token and the values you sync. They stay in your Home Assistant, and in the backups you make of it.</p></details>
-    <details class="rise"><summary>Who can see my rides in Home Assistant?</summary><p>Anyone who can sign in to your Home Assistant. <a href="#syncs">Switch off</a> what they don’t need to see, like your top speed or the map.</p></details>
-    <details class="rise"><summary>Can I check this myself?</summary><p>Yes, it’s open source. <a href="https://github.com/ThijsZijdel/ha-calimoto/blob/main/custom_components/calimoto/api.py">This file on GitHub</a> has every request it makes to Calimoto.</p></details>
-    <details class="rise"><summary>If you sign out or remove it</summary><p>If the token stops working, Home Assistant asks for your password again. If you remove the integration, Home Assistant deletes the token. The session at Calimoto itself isn’t ended.</p></details>
+    <details class="rise" data-event="section_opened" data-event-topic="mosa_access"><summary>Does Mosa see my rides?</summary><p>No. Your Home Assistant talks to Calimoto directly. There is no Mosa server in between.</p></details>
+    <details class="rise" data-event="section_opened" data-event-topic="storage"><summary>What is stored, and where?</summary><p>Your email address, the sign-in token and the values you sync. They stay in your Home Assistant, and in the backups you make of it.</p></details>
+    <details class="rise" data-event="section_opened" data-event-topic="visibility"><summary>Who can see my rides in Home Assistant?</summary><p>Anyone who can sign in to your Home Assistant. <a href="#syncs">Switch off</a> what they don’t need to see, like your top speed or the map.</p></details>
+    <details class="rise" data-event="section_opened" data-event-topic="source"><summary>Can I check this myself?</summary><p>Yes, it’s open source. <a href="https://github.com/ThijsZijdel/ha-calimoto/blob/main/custom_components/calimoto/api.py" data-event="github_clicked" data-event-target="source" data-event-place="faq">This file on GitHub</a> has every request it makes to Calimoto.</p></details>
+    <details class="rise" data-event="section_opened" data-event-topic="page_tracking"><summary>Does this page track me?</summary><p>It counts visits and clicks on Mosa’s own server, without cookies. Turn on Do Not Track in your browser and it counts nothing.</p></details>
+    <details class="rise" data-event="section_opened" data-event-topic="removal"><summary>If you sign out or remove it</summary><p>If the token stops working, Home Assistant asks for your password again. If you remove the integration, Home Assistant deletes the token. The session at Calimoto itself isn’t ended.</p></details>
   </section>
 </main>
 <footer><div class="page small">
-  <a class="gh" href="https://github.com/ThijsZijdel/ha-calimoto"><svg class="i" aria-hidden="true"><use href="#github"/></svg>GitHub</a><a href="https://github.com/ThijsZijdel/ha-calimoto/issues">Issues</a><a href="https://github.com/ThijsZijdel/ha-calimoto/blob/main/LICENSE">MIT</a>
-  <a class="cali" href="https://calimoto.com"><img src="/calimoto/calimoto-logo.svg" width="102" height="30" alt="Calimoto’s site"></a>
+  <a class="gh" href="https://github.com/ThijsZijdel/ha-calimoto" data-event="github_clicked" data-event-target="repo" data-event-place="footer"><svg class="i" aria-hidden="true"><use href="#github"/></svg>GitHub</a><a href="https://github.com/ThijsZijdel/ha-calimoto/issues" data-event="github_clicked" data-event-target="issues" data-event-place="footer">Issues</a><a href="https://github.com/ThijsZijdel/ha-calimoto/blob/main/LICENSE" data-event="github_clicked" data-event-target="license" data-event-place="footer">MIT</a>
+  <a class="cali" href="https://calimoto.com" data-event="calimoto_clicked" data-event-place="footer"><img src="/calimoto/calimoto-logo.svg" width="102" height="30" alt="Calimoto’s site"></a>
   <p class="note">Unofficial. This integration is not made by Calimoto.</p>
 </div></footer>
 <script>
@@ -594,6 +596,16 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
   document.querySelectorAll('.lanes i').forEach((el,i)=>el.style.setProperty('--d',`${200+i*120}ms`));
 }
 })();
+</script>
+<script>
+// Events are thing_action; where and which go in data-event-* properties.
+// Not data-umami-event: on links that waits for the request before opening them.
+const sendEvent=el=>{const data={};
+  for(const {name,value} of el.attributes)if(name.startsWith('data-event-'))data[name.slice(11)]=value;
+  window.umami?.track(el.dataset.event,data)};
+for(const type of ['click','auxclick'])document.addEventListener(type,e=>{
+  const link=e.button<2&&e.target.closest('a[data-event]');if(link)sendEvent(link)});
+document.querySelectorAll('details[data-event]').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)sendEvent(d)}));
 </script>
 </body>
 </html>
