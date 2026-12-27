@@ -17,12 +17,15 @@
  * network or server problem, no bundle is written: a bundle never silently misses rides.
  * Repeat saves are left out of the bundle and GPX on purpose, and listed at the end of the run.
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import {
+  existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync,
+} from "node:fs";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import {
   CalimotoClient,
-  isTransient,
+  CalimotoApiError,
   type ParseFileRef,
   type RouteRecord,
   type TrackRecord,
@@ -95,6 +98,7 @@ interface RideInfo {
   pointsFile: string | undefined;
   valid: boolean;
   skipReason?: string;
+  bundleSkipReason?: string;
   /** Uploaded as a GPX file: `date` is the upload date, speed and duration are estimates. */
   imported: boolean;
   /** Set when this ride is a repeat save of another one: that ride's objectId. */
@@ -121,12 +125,26 @@ const sumKm = (results: RideResult[]) => round2(results.reduce((km, { ride }) =>
 
 async function main() {
   const outDir = outputDir();
-  const dataDir = `${outDir}/data`;
+  mkdirSync(outDir, { recursive: true, mode: 0o700 });
+  const stage = mkdtempSync(`${outDir}/.export-`);
+  try {
+    await download(outDir, stage);
+  } finally {
+    // Keep the previous snapshot if the filesystem could not restore it.
+    if (!existsSync(`${stage}/previous`)) rmSync(stage, { recursive: true, force: true });
+  }
+}
+
+async function download(outDir: string, stage: string) {
+  const dataDir = `${stage}/data`;
   const pointsDir = `${dataDir}/points`;
   const routesDir = `${dataDir}/routes`;
+  const cacheDir = `${outDir}/.cache`;
   const gpxDir = `${outDir}/gpx`;
   const keepRepeats = process.argv.includes("--keep-repeats");
-  for (const dir of [pointsDir, routesDir, gpxDir]) mkdirSync(dir, { recursive: true });
+  for (const dir of [pointsDir, routesDir, `${cacheDir}/points`, `${cacheDir}/routes`]) {
+    mkdirSync(dir, { recursive: true, mode: 0o700 });
+  }
 
   const client = new CalimotoClient({ sessionToken: loadTokens().sessionToken });
 
@@ -146,22 +164,24 @@ async function main() {
   const routes = await client.getRoutes(uid);
   writeFileSync(`${dataDir}/routes.json`, JSON.stringify(routes.map(exportRoute), null, 2));
   console.log(`Planned routes: ${routes.length} — fetching geometry…`);
-  const failedRoutes = await downloadRouteGeometry(client, routes, routesDir);
+  const failedRoutes = await downloadRouteGeometry(client, routes, routesDir, `${cacheDir}/routes`);
 
   const tracks = await client.getRides(uid);
   console.log(`Recorded rides: ${tracks.length} — fetching GPS tracks…`);
-  const results = await downloadRides(client, tracks, pointsDir);
+  const results = await downloadRides(client, tracks, pointsDir, `${cacheDir}/points`);
 
   const { kept, skipped, duplicates } = selectRides(results, keepRepeats);
-  writeGpxFiles(kept, gpxDir);
-  // Metadata for every track, exported or not.
+  const bundleCandidates = results.filter((result): result is ExportableRide =>
+    result.geometry !== null && result.ride.valid && !result.ride.bundleSkipReason);
+  const bundleDuplicates = findDuplicates(bundleCandidates.map(({ ride }) => ride));
+  const bundled = keepRepeats ? bundleCandidates : bundleCandidates.filter(({ ride }) => !bundleDuplicates.has(ride.objectId));
   writeFileSync(`${dataDir}/rides.json`, JSON.stringify(results.map(({ ride }) => ride), null, 2));
 
   const exportedAt = new Date().toISOString();
   const localDate = new Date().toLocaleDateString("sv-SE"); // Swedish dates are YYYY-MM-DD.
   const bundleName = `calimoto-${localDate}.roads.json.gz`;
   const bundlePath = `${outDir}/${bundleName}`;
-  writeBundle(bundlePath, exportedAt, kept);
+  writeBundle(`${stage}/${bundleName}`, exportedAt, bundled);
 
   const imported = kept.filter(({ ride }) => ride.imported);
   const summary = {
@@ -170,6 +190,7 @@ async function main() {
     rides_total: tracks.length,
     rides_exported: kept.length,
     rides_skipped: skipped.length,
+    rides_bundled: bundled.length,
     duplicates_total: duplicates.length,
     duplicates_distance_km: sumKm(duplicates),
     duplicates_exported: keepRepeats,
@@ -183,13 +204,23 @@ async function main() {
   };
   writeFileSync(`${dataDir}/summary.json`, JSON.stringify(summary, null, 2));
 
+  mkdirSync(gpxDir, { recursive: true, mode: 0o700 });
+  writeGpxFiles(kept, gpxDir);
+  renameSync(`${stage}/${bundleName}`, bundlePath);
+  publishSnapshot(outDir, stage);
+
   console.log(
     `\nExported ${summary.rides_exported}/${summary.rides_total} rides (${summary.total_distance_km.toLocaleString("en-US")} km, ` +
       `${summary.total_points.toLocaleString("en-US")} GPS points).`,
   );
   if (skipped.length) {
-    console.log(`Skipped ${skipped.length}:`);
+    console.log(`Skipped ${skipped.length} GPX files:`);
     for (const { ride } of skipped) console.log(`  ${ride.month || "??????"}  ${ride.title} — ${ride.skipReason}`);
+  }
+  const bundleExcluded = kept.filter(({ ride }) => ride.bundleSkipReason);
+  if (bundleExcluded.length) {
+    console.log(`Exported as GPX only (${bundleExcluded.length}):`);
+    for (const { ride } of bundleExcluded) console.log(`  ${ride.title} — ${ride.bundleSkipReason}`);
   }
   if (duplicates.length) {
     console.log(
@@ -208,14 +239,27 @@ async function main() {
   }
   if (failedRoutes.length) {
     console.warn(`\n${failedRoutes.length} planned routes have no geometry:\n  ${failedRoutes.join("\n  ")}`);
-    process.exitCode = 1;
   }
   console.log(`\nBundle : ${bundlePath}`);
   console.log(`GPX    : ${gpxDir}/`);
-  console.log(`QA data: ${dataDir}/`);
+  console.log(`QA data: ${outDir}/data/`);
   console.log(
     `\nImport into /roads with:\n  cd ../roads && python3 scripts/import_calimoto.py ${bundlePath} --profile <name>`,
   );
+}
+
+function publishSnapshot(outDir: string, stage: string) {
+  const current = `${outDir}/data`;
+  const previous = `${stage}/previous`;
+  const replace = existsSync(current);
+  if (replace) renameSync(current, previous);
+  try {
+    renameSync(`${stage}/data`, current);
+  } catch (error) {
+    if (replace && !existsSync(current)) renameSync(previous, current);
+    throw error;
+  }
+  if (replace) rmSync(previous, { recursive: true });
 }
 
 function exportRoute(route: RouteRecord) {
@@ -236,20 +280,35 @@ function exportRoute(route: RouteRecord) {
 }
 
 /** Cache every route's geometry; returns one message per route that failed. */
-async function downloadRouteGeometry(client: CalimotoClient, routes: RouteRecord[], routesDir: string) {
-  const errors = await mapPool(routes, CONCURRENCY, (route) =>
-    cached(`${routesDir}/${route.objectId}.json`, route.points, ["points"], async () => ({
-      points: await client.getPoints(route),
-    })).then(
-      () => null,
-      (error: unknown) => `${route.name ?? route.objectId}: ${messageOf(error)}`,
-    ),
-  );
-  return errors.filter((error) => error !== null);
+async function downloadRouteGeometry(client: CalimotoClient, routes: RouteRecord[], routesDir: string, cacheDir: string) {
+  const outcomes = await mapPool(routes, CONCURRENCY, async (route) => {
+    const label = route.name ?? route.objectId;
+    if (!route.points) return { warning: `${label}: no points file` };
+    const filename = `${route.objectId}.json`;
+    const path = `${cacheDir}/${filename}`;
+    try {
+      const { points } = await cached(path, [route.points], () => client.getPoints(route).then((points) => ({ points })));
+      if (!validPoints(points)) {
+        rmSync(path, { force: true });
+        return { warning: `${label}: invalid points` };
+      }
+      writeFileSync(`${routesDir}/${filename}`, JSON.stringify({ name: route.points.name, points }));
+      return {};
+    } catch (error) {
+      if (missingFile(error)) return { warning: `${label}: points file is gone` };
+      return { failure: `${label}: ${messageOf(error)}` };
+    }
+  });
+  const failures = outcomes.flatMap(({ failure }) => failure ? [failure] : []);
+  if (failures.length) throw new Error(`Could not download route geometry:\n  ${failures.join("\n  ")}`);
+  return outcomes.flatMap(({ warning }) => warning ? [warning] : []);
 }
 
-/** Throws after trying every ride if any of them failed for a transient reason. */
-async function downloadRides(client: CalimotoClient, tracks: TrackRecord[], pointsDir: string) {
+function missingFile(error: unknown): boolean {
+  return error instanceof CalimotoApiError && [404, 410].includes(error.status);
+}
+
+async function downloadRides(client: CalimotoClient, tracks: TrackRecord[], pointsDir: string, cacheDir: string) {
   let done = 0;
   const failed: string[] = [];
   const results = await mapPool(tracks, CONCURRENCY, async (track): Promise<RideResult> => {
@@ -257,14 +316,22 @@ async function downloadRides(client: CalimotoClient, tracks: TrackRecord[], poin
     let geometry: RideGeometry | null = null;
     try {
       if (track.points) {
-        geometry = await loadRide(client, track, pointsDir);
+        const filename = `${track.objectId}.json`;
+        geometry = await loadRide(client, track, `${cacheDir}/${filename}`);
         checkRide(ride, geometry.points);
+        if (ride.valid) {
+          const { points, altitudes, times, speeds } = geometry;
+          writeFileSync(`${pointsDir}/${filename}`, JSON.stringify({
+            name: track.points.name, points, altitudes, times, speeds,
+          }));
+        }
+        else rmSync(`${cacheDir}/${filename}`, { force: true });
       } else {
         ride.skipReason = "no points file";
       }
     } catch (error) {
       ride.skipReason = messageOf(error);
-      if (isTransient(error)) failed.push(`${ride.title}: ${ride.skipReason}`);
+      if (!missingFile(error)) failed.push(`${ride.title}: ${ride.skipReason}`);
     }
     done++;
     if (done % 25 === 0 || done === tracks.length) console.log(`  ${done}/${tracks.length}`);
@@ -330,8 +397,8 @@ function writeBundle(path: string, exportedAt: string, rides: ExportableRide[]) 
 function extractVia(via: unknown): [number, number][] {
   if (typeof via !== "object" || via === null || !("viaPoints" in via) || !Array.isArray(via.viaPoints)) return [];
   const waypoints: [number, number][] = [];
-  // Entries are objects in the blob; a null one throws rather than being dropped.
-  for (const waypoint of via.viaPoints as { lat?: unknown; lon?: unknown }[]) {
+  for (const waypoint of via.viaPoints) {
+    if (!waypoint || typeof waypoint !== "object") continue;
     const lat = waypoint.lat;
     const lon = waypoint.lon;
     if (typeof lat === "number" && typeof lon === "number" && Number.isFinite(lat) && Number.isFinite(lon)) {
@@ -370,7 +437,6 @@ function describeRide(track: TrackRecord): RideInfo {
   };
 }
 
-/** Fill in the GPS figures and decide whether /roads will accept the ride. */
 function checkRide(ride: RideInfo, points: unknown) {
   if (!validPoints(points)) {
     ride.skipReason = "fewer than 2 valid points";
@@ -379,48 +445,48 @@ function checkRide(ride: RideInfo, points: unknown) {
   const gpsKm = haversineKm(points);
   ride.nPoints = points.length;
   ride.gps_distance_km = round2(gpsKm);
+  ride.valid = true;
   if (ride.distanceM === undefined) ride.distance_km = round2(gpsKm);
   if (Math.abs(ride.distance_km - gpsKm) > Math.max(1.2, ride.distance_km * 0.02)) {
-    ride.skipReason = `distance ${ride.distance_km} km vs GPS ${round2(gpsKm)} km exceeds 2%`;
+    ride.bundleSkipReason = `reported distance (${ride.distance_km} km) differs from GPS distance (${round2(gpsKm)} km)`;
   } else if (!ride.month) {
-    ride.skipReason = "no ride date";
-  } else {
-    ride.valid = true;
+    ride.bundleSkipReason = "no ride date";
   }
 }
 
-/**
- * Return `{name, ...body}` from disk if it was built from the same source File, else fetch and
- * store it. The files double as the geometry the preview app reads.
- */
 async function cached<T extends object>(
   path: string,
-  source: ParseFileRef | undefined,
-  keys: (keyof T & string)[],
+  sources: (ParseFileRef | undefined)[],
   fetchBody: () => Promise<T>,
 ): Promise<T> {
-  const name = source?.name;
+  const sourceKey = JSON.stringify(sources.map((source) => source?.name));
   if (existsSync(path)) {
     try {
       const stored = JSON.parse(readFileSync(path, "utf8"));
-      if (stored.name === name && keys.every((key) => key in stored)) return stored;
-    } catch {
-      // A run that was interrupted mid-write leaves a truncated file: fetch it again.
+      if (stored?.sourceKey === sourceKey) return stored;
+    } catch (error) {
+      if (!(error instanceof SyntaxError) &&
+          !(error instanceof Error && "code" in error && error.code === "ENOENT")) throw error;
     }
   }
   const body = await fetchBody();
-  writeFileSync(path, JSON.stringify({ name, ...body }));
+  const temporary = `${path}.${randomUUID()}.tmp`;
+  try {
+    writeFileSync(temporary, JSON.stringify({ sourceKey, ...body }), { mode: 0o600 });
+    renameSync(temporary, path);
+  } finally {
+    rmSync(temporary, { force: true });
+  }
   return body;
 }
 
-function loadRide(client: CalimotoClient, track: TrackRecord, pointsDir: string): Promise<RideGeometry> {
-  const path = `${pointsDir}/${track.objectId}.json`;
-  return cached(path, track.points, ["points", "altitudes", "times", "speeds"], async () => {
+function loadRide(client: CalimotoClient, track: TrackRecord, path: string): Promise<RideGeometry> {
+  return cached(path, [track.points, track.altitudes, track.dates, track.speeds], async () => {
     const points = await client.getPoints(track);
     const aligned = async (column: TrackSeriesColumn) => {
       const values = await client.getTrackSeries(track, column).catch((error: unknown) => {
-        if (isTransient(error)) throw error;
-        return null; // The file is gone from storage: the ride is still good without it.
+        if (!missingFile(error)) throw error;
+        return null;
       });
       return usableSeries(values, points.length) ? values : null;
     };

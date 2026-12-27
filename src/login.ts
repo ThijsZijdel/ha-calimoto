@@ -5,15 +5,12 @@
  *   node src/login.ts you@example.com      # email as arg, prompts password
  *   CALIMOTO_PASSWORD=… node src/login.ts you@example.com   # fully non-interactive
  *
- * The password is never stored. On success the session token and account are
- * written to ./tokens.json (gitignored).
+ * The password is never stored. On success the session token is written to tokens.json.
  */
 import { stdin, stdout, env, argv } from "node:process";
 import { emitKeypressEvents } from "node:readline";
-import { writeFileSync } from "node:fs";
 import { CalimotoClient, CalimotoApiError } from "./lib/client.ts";
-
-const TOKENS_PATH = new URL("../tokens.json", import.meta.url);
+import { saveTokens } from "./lib/tokens.ts";
 
 /** Reads one line in raw mode, so that hidden input can be echoed as "*". */
 function prompt(label: string, hidden = false): Promise<string> {
@@ -64,24 +61,15 @@ async function main() {
   console.log(`\nLogging in as ${email} …`);
   const user = await client.login(email, password);
 
-  writeFileSync(
-    TOKENS_PATH,
-    JSON.stringify(
-      {
-        sessionToken: user.sessionToken,
-        objectId: user.objectId,
-        username: user.username,
-        email: user.email,
-      },
-      null,
-      2,
-    ),
-  );
+  if (typeof user.sessionToken !== "string" || !user.sessionToken.trim()) {
+    throw new Error("Calimoto did not return a session token.");
+  }
+  saveTokens(user.sessionToken);
 
   console.log("\n✓ Logged in.");
   console.log(`  account : ${user.email ?? user.username} (${user.objectId})`);
   console.log(`  display : ${user.usernameDisplay ?? "(none)"}`);
-  console.log(`  token   : saved to ${TOKENS_PATH.pathname}`);
+  console.log("  token   : saved to tokens.json");
   console.log("\nNext: npm run me -- --rides");
 }
 
@@ -92,7 +80,6 @@ main().catch((e) => {
       console.error("  Code 101 = invalid username/password. If the password is right,");
       console.error("  the account's login username may differ from your email.");
     }
-    if (e.body) console.error("  body:", JSON.stringify(e.body));
   } else {
     console.error("\n✗", e instanceof Error ? e.message : e);
   }

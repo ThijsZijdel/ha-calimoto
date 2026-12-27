@@ -12,17 +12,19 @@ export interface RideSeries {
   speeds: number[] | null;
 }
 
-/** Great-circle distance in km of a [lat, lon] polyline. Identical to /roads' formula. */
+const RAD = Math.PI / 180;
+
+export function segmentKm([fromLat, fromLon]: LatLon, [lat, lon]: LatLon): number {
+  const h =
+    Math.sin(((lat - fromLat) * RAD) / 2) ** 2 +
+    Math.cos(fromLat * RAD) * Math.cos(lat * RAD) * Math.sin(((lon - fromLon) * RAD) / 2) ** 2;
+  return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
 export function haversineKm(points: LatLon[]): number {
-  const rad = Math.PI / 180;
   let km = 0;
   for (let i = 1; i < points.length; i++) {
-    const [lat1, lon1] = points[i - 1];
-    const [lat2, lon2] = points[i];
-    const h =
-      Math.sin(((lat2 - lat1) * rad) / 2) ** 2 +
-      Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(((lon2 - lon1) * rad) / 2) ** 2;
-    km += 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
+    km += segmentKm(points[i - 1], points[i]);
   }
   return km;
 }
