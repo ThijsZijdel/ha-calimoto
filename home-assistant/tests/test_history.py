@@ -23,6 +23,7 @@ from pytest_homeassistant_custom_component.components.recorder.common import (
     do_adhoc_statistics,
 )
 
+from custom_components.calimoto import history
 from custom_components.calimoto.const import SCAN_INTERVAL
 
 from .conftest import FakeCalimoto, ride
@@ -169,3 +170,26 @@ async def test_nothing_changes_without_statistics_or_calimoto(
         await press(hass)
     assert error.value.translation_key == "calimoto_unavailable"
     assert await growth(hass, DISTANCE) == {}
+
+
+async def test_partial_rebuild_names_the_total_without_statistics(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    await record(hass)
+
+    def without_route_statistics(hass, limit, statistic_id, has_mean, types):
+        if statistic_id == ROUTES:
+            return {}
+        return get_last_short_term_statistics(hass, limit, statistic_id, has_mean, types)
+
+    monkeypatch.setattr(
+        history, "get_last_short_term_statistics", without_route_statistics
+    )
+    with pytest.raises(HomeAssistantError) as error:
+        await press(hass)
+    await async_wait_recording_done(hass)
+
+    assert error.value.translation_key == "partial_statistics_rebuild"
+    assert error.value.translation_placeholders == {"entities": ROUTES}
+    assert await growth(hass, DISTANCE) == {"05": 250.5}
+    assert await growth(hass, ROUTES) == {}

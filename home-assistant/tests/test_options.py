@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr, entity_registry as er
@@ -49,6 +50,13 @@ def without(name: str) -> dict[str, list[str]]:
     }
 
 
+def inactive(hass: HomeAssistant, entity_id: str) -> bool:
+    state = hass.states.get(entity_id)
+    return state is None or (
+        state.state == STATE_UNAVAILABLE and state.attributes.get("restored") is True
+    )
+
+
 async def test_everything_is_synced_by_default(
     hass: HomeAssistant, calimoto: FakeCalimoto, entry: MockConfigEntry
 ) -> None:
@@ -64,22 +72,33 @@ async def test_everything_is_synced_by_default(
 async def test_unticked_property_is_not_requested_and_can_come_back(
     hass: HomeAssistant, calimoto: FakeCalimoto, entry: MockConfigEntry
 ) -> None:
-    """Without max speed there's no entity, and Calimoto isn't asked for it."""
+    """Disabling a sensor stops its sync and retains its customized ID."""
     await setup(hass, entry)
-    before = set(hass.states.async_entity_ids())
+    registry = er.async_get(hass)
+    entity_id = "sensor.motorcycle_top_speed"
+    registry.async_update_entity(
+        "sensor.calimoto_last_ride_max_speed", new_entity_id=entity_id
+    )
+    existing_disabled = "sensor.calimoto_last_ride_avg_speed"
+    registry.async_update_entity(
+        existing_disabled, disabled_by=er.RegistryEntryDisabler.INTEGRATION
+    )
+    await hass.async_block_till_done()
     assert "speedMax" in calimoto.columns["classes/tblTracks"]
 
     await choose(hass, entry, without("last_ride_max_speed"))
-    gone = {"sensor.calimoto_last_ride_max_speed"}
-    assert before - set(hass.states.async_entity_ids()) == gone
-    assert er.async_get(hass).async_get(gone.pop()) is None
+    assert inactive(hass, entity_id)
+    assert (
+        registry.async_get(entity_id).disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    )
     assert "speedMax" not in calimoto.columns["classes/tblTracks"]
     assert await ticked(hass, entry) == without("last_ride_max_speed")
     assert float(hass.states.get("sensor.calimoto_total_distance").state) == 250.5
 
     await choose(hass, entry, EVERYTHING)
-    assert set(hass.states.async_entity_ids()) == before
-    assert float(hass.states.get("sensor.calimoto_last_ride_max_speed").state) == 108
+    assert not registry.async_get(entity_id).disabled
+    assert float(hass.states.get(entity_id).state) == 108
+    assert registry.async_get(existing_disabled).disabled
 
 
 async def test_shared_column_stays_while_one_property_needs_it(
@@ -88,22 +107,24 @@ async def test_shared_column_stays_while_one_property_needs_it(
     """The total duration still adds up without the last ride's duration."""
     await setup(hass, entry)
     await choose(hass, entry, without("last_ride_duration"))
-    assert hass.states.get("sensor.calimoto_last_ride_duration") is None
+    assert inactive(hass, "sensor.calimoto_last_ride_duration")
     assert float(hass.states.get("sensor.calimoto_total_duration").state) == 6
 
 
 async def test_nothing_ticked(
     hass: HomeAssistant, calimoto: FakeCalimoto, entry: MockConfigEntry
 ) -> None:
-    """Every entity and bike goes, along with the button that has nothing to rebuild."""
+    """Turning off sync stops device data requests and removes the active states."""
     await setup(hass, entry)
+    registry = er.async_get(hass)
+    entities = er.async_entries_for_config_entry(registry, entry.entry_id)
     calimoto.requests.clear()
     await choose(hass, entry, {})
 
-    assert er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id) == []
+    assert all(inactive(hass, entity.entity_id) for entity in entities)
+    assert all(registry.async_get(entity.entity_id).disabled for entity in entities)
     devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
-    assert [device.name for device in devices] == ["Calimoto"]
-    base = {"timeCreated", "distance", "device"}
-    assert calimoto.columns["classes/tblTracks"] == base
+    assert {device.name for device in devices} == {"Calimoto", "Red", "Acme Scooter"}
+    assert "classes/tblTracks" not in calimoto.requests
     assert "classes/tblBikes" not in calimoto.requests
     assert "classes/tblRoutes" not in calimoto.requests

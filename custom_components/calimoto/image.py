@@ -27,15 +27,14 @@ async def async_setup_entry(
     entry: CalimotoConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add the ride map, and a picture for every bike that has one."""
+    """Set up ride and bike images."""
     coordinator = entry.runtime_data
     if coordinator.syncs(RIDE_MAP.translation_key):
         async_add_entities([RideMapImage(hass, coordinator)])
-    async_add_entities(
-        BikeImage(hass, coordinator, bike)
-        for bike in coordinator.data.bikes.values()
-        if bike.picture_url
-    )
+    if coordinator.syncs(BIKE_PICTURE.translation_key):
+        async_add_entities(
+            BikeImage(hass, coordinator, bike) for bike in coordinator.data.bikes.values()
+        )
 
 
 class StoredImage(ImageEntity):
@@ -101,9 +100,14 @@ class BikeImage(CalimotoBikeEntity, StoredImage):
         ImageEntity.__init__(self, hass)
 
     @property
+    def available(self) -> bool:
+        return super().available and self.source_url is not None
+
+    @property
     def source_url(self) -> str | None:
         """Where the bike's picture is stored."""
-        return self.bike.picture_url
+        bike = self.coordinator.data.bikes.get(self._bike_id)
+        return bike.picture_url if bike else None
 
     @property
     def image_last_updated(self) -> datetime | None:

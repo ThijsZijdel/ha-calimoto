@@ -38,6 +38,8 @@ async def test_sign_in_keeps_the_token_only(
         (None, "wrong", "invalid_auth"),
         ((503, {}), "correct", "cannot_connect"),
         ((400, {"code": 1, "error": "?"}), "correct", "unknown"),
+        ((200, {"objectId": "user1"}), "correct", "unknown"),
+        ((200, {"sessionToken": TOKEN}), "correct", "unknown"),
     ],
 )
 async def test_errors_can_be_corrected(

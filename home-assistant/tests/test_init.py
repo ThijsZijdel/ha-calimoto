@@ -18,7 +18,7 @@ from pytest_homeassistant_custom_component.common import (
 from custom_components.calimoto.const import DOMAIN, SCAN_INTERVAL
 from custom_components.calimoto.diagnostics import async_get_config_entry_diagnostics
 
-from .conftest import EMAIL, JPEG, PNG, TOKEN, FakeCalimoto, ride
+from .conftest import JPEG, PNG, FakeCalimoto, ride
 
 
 async def setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
@@ -98,7 +98,20 @@ async def test_images(
             image = await async_get_image(hass, entity_id)
             assert (image.content_type, image.content) == (content_type, content)
     assert calimoto.requests.count("/c") == 1
-    assert hass.states.get("image.acme_scooter_picture") is None
+
+
+async def test_first_bike_picture_appears_on_poll(
+    hass: HomeAssistant, calimoto: FakeCalimoto, entry: MockConfigEntry
+) -> None:
+    await setup(hass, entry)
+    entity_id = "image.acme_scooter_picture"
+    assert value(hass, entity_id) == "unavailable"
+    calimoto.bikes[1]["picture"] = {"url": "https://files.example.com/bike2"}
+
+    await poll(hass)
+
+    image = await async_get_image(hass, entity_id)
+    assert image.content == JPEG
 
 
 async def test_rides_download_only_after_a_change(
@@ -106,14 +119,16 @@ async def test_rides_download_only_after_a_change(
 ) -> None:
     """An unchanged account costs one small ride query per poll, not the full list."""
     await setup(hass, entry)
-    assert calimoto.requests.count("classes/tblTracks") == 2
+    assert calimoto.ride_pages == 1
 
+    calimoto.requests.clear()
     await poll(hass)
-    assert calimoto.requests.count("classes/tblTracks") == 3
+    assert calimoto.requests.count("classes/tblTracks") == 1
+    assert calimoto.ride_pages == 1
 
     calimoto.rides.append(ride("d", "2026-07-01T08:00:00.000Z"))
     await poll(hass)
-    assert calimoto.requests.count("classes/tblTracks") == 5
+    assert calimoto.ride_pages == 2
     assert value(hass, "sensor.calimoto_last_ride_name") == "Ride d"
     assert float(value(hass, "sensor.calimoto_total_distance")) == pytest.approx(350.5)
 
@@ -129,6 +144,18 @@ async def test_server_side_page_limit(
     calimoto.max_page = 2
     await setup(hass, entry)
     assert value(hass, "sensor.calimoto_ride_count") == "3"
+
+
+async def test_ride_removed_between_pages_does_not_skew_totals(
+    hass: HomeAssistant, calimoto: FakeCalimoto, entry: MockConfigEntry
+) -> None:
+    calimoto.max_page = 2
+    calimoto.delete_after_first_ride_page = "a"
+
+    await setup(hass, entry)
+
+    assert value(hass, "sensor.calimoto_ride_count") == "2"
+    assert float(value(hass, "sensor.calimoto_total_distance")) == pytest.approx(150.5)
 
 
 async def test_account_without_rides(
@@ -203,8 +230,12 @@ async def test_unload(
 async def test_diagnostics_hide_the_rider(
     hass: HomeAssistant, calimoto: FakeCalimoto, entry: MockConfigEntry
 ) -> None:
-    """No sign-in data, names, ids or picture links."""
+    """The support download contains aggregate counts, without ride details."""
     await setup(hass, entry)
-    text = str(await async_get_config_entry_diagnostics(hass, entry))
-    for secret in (EMAIL, TOKEN, "user1", "bike1", "Rider", "Ride c", "example.com"):
-        assert secret not in text
+    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+    assert diagnostics == {
+        "ride_count": 3,
+        "bike_count": 2,
+        "route_count": 7,
+        "has_latest_ride": True,
+    }

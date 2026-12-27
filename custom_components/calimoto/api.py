@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from dataclasses import dataclass
 from datetime import datetime
 from http import HTTPStatus
 import json
@@ -40,6 +41,13 @@ class CalimotoAuthError(CalimotoError):
     """The password is wrong, or the session token is no longer valid."""
 
 
+@dataclass(frozen=True, slots=True)
+class Login:
+    object_id: str
+    display_name: str
+    session_token: str
+
+
 class CalimotoClient:
     """Reads the account that owns the session token."""
 
@@ -48,14 +56,27 @@ class CalimotoClient:
         self._session = session
         self._token = token
 
-    async def login(self, email: str, password: str) -> dict[str, Any]:
-        """Sign in and return the user record, which includes `sessionToken`."""
-        return await self._request(
+    async def login(self, email: str, password: str) -> Login:
+        """Sign in and validate the session details."""
+        body = await self._request(
             "POST",
             f"{SERVER}/login",
             headers=HEADERS | {"X-Parse-Revocable-Session": "1"},
             json={"username": email, "password": password},
         )
+        object_id = body.get("objectId")
+        display_name = body.get("usernameDisplay") or body.get("username")
+        session_token = body.get("sessionToken")
+        if (
+            not isinstance(object_id, str)
+            or not object_id
+            or not isinstance(display_name, str)
+            or not display_name
+            or not isinstance(session_token, str)
+            or not session_token
+        ):
+            raise CalimotoError("Calimoto sign-in response is missing account details")
+        return Login(object_id, display_name, session_token)
 
     async def me(self) -> dict[str, Any]:
         """Return the signed-in user."""

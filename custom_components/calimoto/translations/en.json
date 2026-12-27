@@ -32,7 +32,7 @@
     "step": {
       "init": {
         "title": "Choose what to sync",
-        "description": "Untick anything you don't want in Home Assistant. Its entity is removed, and comes back if you tick it again.",
+        "description": "Untick anything you want to stop syncing. Home Assistant keeps its entity settings so you can turn it back on later.",
         "data": {
           "last_ride": "Last ride",
           "totals": "Totals",
@@ -48,6 +48,9 @@
     },
     "no_statistics_yet": {
       "message": "Home Assistant hasn't recorded these sensors yet. Try again in 10 minutes."
+    },
+    "partial_statistics_rebuild": {
+      "message": "History was rebuilt for the sensors with statistics. Home Assistant has no statistics for {entities} yet."
     }
   },
   "entity": {

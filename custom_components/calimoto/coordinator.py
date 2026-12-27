@@ -26,6 +26,7 @@ from .models import (
 from .properties import (
     BIKE_COLUMNS,
     CONF_EXCLUDED,
+    RIDE_COLUMNS,
     TOTAL_COLUMNS,
     bike_columns,
     ride_columns,
@@ -33,7 +34,10 @@ from .properties import (
 
 _LOGGER = logging.getLogger(__name__)
 
+RIDE_METRICS = RIDE_COLUMNS.keys() | (TOTAL_COLUMNS.keys() - {"route_count"})
+
 type CalimotoConfigEntry = ConfigEntry[CalimotoCoordinator]
+type RideRevision = tuple[int, str | None]
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,7 +71,7 @@ class CalimotoCoordinator(DataUpdateCoordinator[CalimotoData]):
         self.excluded = set(entry.options.get(CONF_EXCLUDED, ()))
         if self.excluded.issuperset(TOTAL_COLUMNS):
             self.excluded.add("rebuild_history")
-        self._ride_revision: tuple[int, str | None] | None = None
+        self._ride_revision: RideRevision | None = None
 
     def syncs(self, name: str | None) -> bool:
         """Return whether the user wants the entity with this translation key."""
@@ -76,19 +80,11 @@ class CalimotoCoordinator(DataUpdateCoordinator[CalimotoData]):
     async def _async_update_data(self) -> CalimotoData:
         try:
             account = parse_account(await self.client.me())
-            revision, route_count, bikes = await asyncio.gather(
-                self.client.ride_revision(account.object_id),
+            (revision, recorded, stats), route_count, bikes = await asyncio.gather(
+                self._rides(account.object_id),
                 self._route_count(account),
                 self._bikes(account),
             )
-            if revision == self._ride_revision:
-                recorded = self.data.recorded
-            else:
-                recorded = recorded_rides(
-                    await self.client.rides(
-                        account.object_id, ride_columns(self.excluded)
-                    )
-                )
         except CalimotoAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except CalimotoError as err:
@@ -99,9 +95,33 @@ class CalimotoCoordinator(DataUpdateCoordinator[CalimotoData]):
             account=account,
             bikes=bikes,
             recorded=recorded,
-            rides=ride_stats(recorded),
+            rides=stats,
             route_count=route_count,
         )
+
+    async def _rides(
+        self, account_id: str
+    ) -> tuple[RideRevision | None, list[Ride], RideStats]:
+        if self.excluded.issuperset(RIDE_METRICS):
+            return None, [], ride_stats([])
+        revision = await self.client.ride_revision(account_id)
+        if revision == self._ride_revision:
+            return revision, self.data.recorded, self.data.rides
+
+        columns = ride_columns(self.excluded)
+        # A change between offset pages can shift rows across a page boundary.
+        for _ in range(3):
+            rows = await self.client.rides(account_id, columns)
+            current = await self.client.ride_revision(account_id)
+            if (
+                current == revision
+                and len(rows) == revision[0]
+                and len({row["objectId"] for row in rows}) == len(rows)
+            ):
+                recorded = recorded_rides(rows)
+                return current, recorded, ride_stats(recorded)
+            revision = current
+        raise CalimotoError("Calimoto returned an incomplete or changing ride list")
 
     async def _route_count(self, account: Account) -> int | None:
         if not self.syncs("route_count"):

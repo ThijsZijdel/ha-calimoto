@@ -57,7 +57,9 @@ class FakeCalimoto:
         self.password = "correct"
         self.failure: tuple[int, dict[str, Any]] | None = None
         self.max_page = 1000
+        self.delete_after_first_ride_page: str | None = None
         self.requests: list[str] = []
+        self.ride_pages = 0
         self.columns: dict[str, set[str]] = {}
         self.user: dict[str, Any] = {
             "objectId": "user1",
@@ -131,12 +133,20 @@ class FakeCalimoto:
             rows = sorted(rows, key=lambda row: row["updatedAt"], reverse=True)
         if keys := url.query.get("keys"):
             columns = set(keys.split(","))
-            self.columns[path] = columns
+            if url.query.get("order") != "-updatedAt":
+                self.columns[path] = columns
             columns = columns | {"objectId", "createdAt", "updatedAt"}
             rows = [{k: v for k, v in row.items() if k in columns} for row in rows]
         skip = int(url.query.get("skip", 0))
         limit = min(int(url.query["limit"]), self.max_page)
-        return reply({"results": rows[skip : skip + limit], "count": len(rows)})
+        response = reply({"results": rows[skip : skip + limit], "count": len(rows)})
+        if path == "classes/tblTracks" and url.query.get("order") == "timeCreated,objectId":
+            self.ride_pages += 1
+            if skip == 0 and self.delete_after_first_ride_page is not None:
+                deleted = self.delete_after_first_ride_page
+                self.delete_after_first_ride_page = None
+                self.rides = [row for row in self.rides if row["objectId"] != deleted]
+        return response
 
 
 @pytest.fixture(autouse=True)

@@ -7,10 +7,10 @@ Mosa Rides works with Calimoto, but is not a Calimoto product.
 
 ## Install
 
-1. [Open the repository in your Home Assistant](https://my.home-assistant.io/redirect/hacs_repository/?owner=ThijsZijdel&repository=ha-calimoto&category=integration) and download it there. This needs Home Assistant
-   2026.11 or newer, or [HACS](https://www.hacs.xyz) on an older version. You can also copy
-   `custom_components/calimoto` into the `custom_components` folder next to your `configuration.yaml`
-   (create the folder if it isn't there).
+1. [Open the repository in Home Assistant](https://my.home-assistant.io/redirect/hacs_repository/?owner=ThijsZijdel&repository=ha-calimoto&category=integration).
+   Use Marketplace on 2026.11 and newer, or [HACS](https://www.hacs.xyz) on 2026.10. To install
+   manually on 2026.10 or newer, unzip the package from [Releases](https://github.com/ThijsZijdel/ha-calimoto/releases/latest)
+   in the folder that holds your `configuration.yaml`.
 2. Restart Home Assistant.
 3. Go to **Settings → Devices & services → Add integration**, search for **Mosa Rides**,
    and sign in with your Calimoto account.
@@ -39,20 +39,19 @@ Rides you uploaded as GPX files and repeat saves of the same recording don't cou
 are lower than Calimoto's own ride list. Calimoto doesn't say which bike a ride was on, so there's no
 distance per bike.
 
-It checks for new rides every 30 minutes, and only downloads the ride list when something in it
-changed. For a check right after a ride, call the `homeassistant.update_entity` action on any of the
-Calimoto entities.
+Home Assistant checks Calimoto every 30 minutes per account. With everything enabled, a typical
+check reads your account, checks for ride changes, counts planned routes, and fetches your bikes
+in one request if you have any. It downloads the ride list when it first connects or when the
+list changes. To check after a ride, call `homeassistant.update_entity` on a Calimoto entity.
 
 ## Choose what to sync
 
 Everything is synced by default. To leave something out, such as your max speed, go to **Settings →
 Devices & services → Mosa Rides**, click the gear icon and untick it.
 
-- Its entity is removed, so check for dashboards and automations that use it. Tick it again and it
-  comes back.
-- Home Assistant no longer asks Calimoto for it. The exceptions are a ride's date, distance and
-  recording device, which are always needed to recognise GPX uploads and repeat saves, and your
-  premium details, which come along with your account.
+- Its entity is disabled. Tick it again to resume syncing with the same entity ID and settings.
+- When any ride entity is enabled, Home Assistant uses the date, distance and recording device to
+  recognise GPX uploads and repeat saves. Premium details come along with your account.
 - What Home Assistant recorded earlier isn't erased. To do that, use the `recorder.purge_entities`
   action.
 
@@ -63,6 +62,7 @@ out flat. Press **Rebuild history** on the Calimoto device to fill in the growth
 using the date of every ride and planned route. It takes a few seconds.
 
 - Wait about 10 minutes after installing, until Home Assistant has recorded the sensors once.
+- If Recorder has no statistics for a sensor, the rebuild reports which sensor it skipped.
 - It replaces the long-term statistics of the total distance, total duration, ride count and route
   count. Nothing changes at Calimoto, and other sensors aren't touched.
 - New rides are added by themselves. Press it again after deleting an old ride at Calimoto, or after

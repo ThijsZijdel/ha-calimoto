@@ -59,18 +59,27 @@ async def async_rebuild_history(
     }
 
     registry = er.async_get(hass)
-    rebuilt = [
-        await _async_rebuild(hass, entity_id, sorted(events))
-        for key, events in growth.items()
-        if (
-            entity_id := registry.async_get_entity_id(
-                SENSOR_DOMAIN, DOMAIN, f"{coordinator.data.account.object_id}_{key}"
-            )
-        )
-    ]
-    if not any(rebuilt):
+    rebuilt = False
+    skipped: list[str] = []
+    for entity in er.async_entries_for_config_entry(
+        registry, coordinator.config_entry.entry_id
+    ):
+        events = growth.get(entity.translation_key or "")
+        if events is None or entity.domain != SENSOR_DOMAIN or entity.disabled:
+            continue
+        if await _async_rebuild(hass, entity.entity_id, sorted(events)):
+            rebuilt = True
+        else:
+            skipped.append(entity.entity_id)
+    if not rebuilt:
         raise HomeAssistantError(
             translation_domain=DOMAIN, translation_key="no_statistics_yet"
+        )
+    if skipped:
+        raise HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="partial_statistics_rebuild",
+            translation_placeholders={"entities": ", ".join(skipped)},
         )
 
 

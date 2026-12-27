@@ -31,9 +31,9 @@ from .api import (
     CalimotoClient,
     CalimotoConnectionError,
     CalimotoError,
+    Login,
 )
 from .const import DOMAIN
-from .models import parse_account
 from .properties import CONF_EXCLUDED, GROUPS
 
 _LOGGER = logging.getLogger(__name__)
@@ -78,7 +78,7 @@ class CalimotoConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def _sign_in(
         self, email: str, password: str, errors: dict[str, str]
-    ) -> dict[str, Any] | None:
+    ) -> Login | None:
         client = CalimotoClient(async_get_clientsession(self.hass))
         try:
             return await client.login(email, password)
@@ -100,12 +100,11 @@ class CalimotoConfigFlow(ConfigFlow, domain=DOMAIN):
             email = user_input[CONF_EMAIL].strip()
             user = await self._sign_in(email, user_input[CONF_PASSWORD], errors)
             if user:
-                account = parse_account(user)
-                await self.async_set_unique_id(account.object_id)
+                await self.async_set_unique_id(user.object_id)
                 self._abort_if_unique_id_configured()
                 return self.async_create_entry(
-                    title=account.display_name,
-                    data={CONF_EMAIL: email, CONF_TOKEN: user["sessionToken"]},
+                    title=user.display_name,
+                    data={CONF_EMAIL: email, CONF_TOKEN: user.session_token},
                 )
         return self.async_show_form(
             step_id="user",
@@ -131,10 +130,10 @@ class CalimotoConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             user = await self._sign_in(email, user_input[CONF_PASSWORD], errors)
             if user:
-                await self.async_set_unique_id(user["objectId"])
+                await self.async_set_unique_id(user.object_id)
                 self._abort_if_unique_id_mismatch(reason="wrong_account")
                 return self.async_update_reload_and_abort(
-                    entry, data_updates={CONF_TOKEN: user["sessionToken"]}
+                    entry, data_updates={CONF_TOKEN: user.session_token}
                 )
         return self.async_show_form(
             step_id="reauth_confirm",
